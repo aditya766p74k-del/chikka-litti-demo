@@ -204,14 +204,10 @@
   'use strict';
 
   /* ============================================================
-     ▼▼▼ CONFIG — EDIT THESE 2 LINES ▼▼▼
-     Get from Supabase → Project Settings → API
+     SUPABASE CONFIG (Injected with your details)
      ============================================================ */
-  const SUPABASE_URL      = 'YOUR_SUPABASE_URL';        // e.g. 'https://abcdefg.supabase.co'
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';   // long JWT string starting with 'eyJ...'
-  /* ============================================================
-     ▲▲▲ END CONFIG ▲▲▲
-     ============================================================ */
+  const SUPABASE_URL      = 'https://fmggrlafxogsjyhokike.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_AERfBi7wa99ghfYMfKTqHA_KMtht4CZ';
 
   /* ============================================================
      MENU
@@ -246,7 +242,7 @@
      ============================================================ */
   const SUPABASE_CONFIGURED = (
     typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('http') && !SUPABASE_URL.includes('YOUR_') &&
-    typeof SUPABASE_ANON_KEY === 'string' && SUPABASE_ANON_KEY.length > 40 && !SUPABASE_ANON_KEY.includes('YOUR_') &&
+    typeof SUPABASE_ANON_KEY === 'string' && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_') &&
     typeof window.supabase !== 'undefined'
   );
   let supabase = null;
