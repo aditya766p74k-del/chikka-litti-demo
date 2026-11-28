@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#17130F" />
-  <title>CHIKKA LITTI — Taste the Desi Tradition</title>
+  <title>CHIKKA LITTI — Taste the Desi Tradition | Digital Restaurant System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,88 +15,159 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <script>
     tailwind.config = {
-      theme: { extend: {
-        colors: { charcoal:'#17130F', espresso:'#292119', ember:'#362B20', saffron:'#F6C66D', marigold:'#D99B39', cream:'#F1E5D4', beige:'#CDBBA5' },
-        fontFamily: { sans:['Inter','system-ui','sans-serif'], display:['Fraunces','Georgia','serif'] },
-        boxShadow: { warm:'0 10px 30px -10px rgba(0,0,0,.65)', glow:'0 0 24px -4px rgba(246,198,109,.25)' }
-      }}
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#17130F',
+            espresso: '#292119',
+            ember: '#362B20',
+            saffron: '#F6C66D',
+            marigold: '#D99B39',
+            cream: '#F1E5D4',
+            beige: '#CDBBA5',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            warm: '0 10px 30px -10px rgba(0, 0, 0, 0.65)',
+            glow: '0 0 24px -4px rgba(246, 198, 109, 0.25)',
+          }
+        }
+      }
     };
   </script>
   <style>
-    :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
-    html{scroll-behavior:smooth;background:#17130F;color:#F1E5D4;-webkit-text-size-adjust:100%}
-    body{font-family:'Inter',system-ui,sans-serif;background:#17130F;color:#F1E5D4;overflow-x:hidden;min-height:100vh;min-height:100dvh}
-    body.no-scroll{overflow:hidden}
-    .no-scrollbar::-webkit-scrollbar{display:none}
-    .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
-    .card-surface{background:#292119;border:1px solid rgba(246,198,109,.12)}
-    .card-surface-hover{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
-    @media (hover:hover) and (pointer:fine){
-      .card-surface-hover:hover{transform:translateY(-2px);border-color:rgba(246,198,109,.34);box-shadow:0 14px 28px -12px rgba(0,0,0,.7)}
+    /* YOUR ORIGINAL CSS + MOBILE STABILITY FIXES */
+    :root {
+      --bg-primary: #17130F;
+      --bg-secondary: #292119;
+      --accent-primary: #F6C66D;
+      --accent-secondary: #D99B39;
+      --text-primary: #F1E5D4;
+      --text-muted: #CDBBA5;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .input-dark{background:#17130F;border:1px solid rgba(205,187,165,.22);color:#F1E5D4;border-radius:.75rem;padding:.625rem .875rem;font-size:16px;width:100%;transition:border-color .18s,box-shadow .18s}
-    @media (min-width:640px){.input-dark{font-size:.875rem}}
-    .input-dark:focus{outline:none;border-color:#F6C66D;box-shadow:0 0 0 3px rgba(246,198,109,.15)}
-    .btn-primary{background:linear-gradient(135deg,#F6C66D 0%,#D99B39 100%);color:#17130F;font-weight:600;border-radius:.75rem;transition:transform .15s,filter .15s,box-shadow .15s}
-    .btn-primary:active{transform:scale(.98)}
-    .btn-secondary{background:#362B20;color:#F1E5D4;border:1px solid rgba(246,198,109,.22);font-weight:500;border-radius:.75rem;transition:background .15s,border-color .15s}
-    @media (hover:hover) and (pointer:fine){
-      .btn-primary:hover{filter:brightness(1.06);box-shadow:0 8px 20px -6px rgba(246,198,109,.4)}
-      .btn-secondary:hover{background:#433527;border-color:rgba(246,198,109,.45)}
+    html { scroll-behavior: smooth; background: #17130F; color: #F1E5D4; -webkit-text-size-adjust: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #17130F; color: #F1E5D4; overflow-x: hidden; min-height: 100vh; min-height: 100dvh; }
+    body.no-scroll { overflow: hidden; }
+    
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    .card-surface { background: #292119; border: 1px solid rgba(246, 198, 109, 0.12); }
+    .card-surface-hover { transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
+    @media (hover: hover) and (pointer: fine) {
+      .card-surface-hover:hover { transform: translateY(-2px); border-color: rgba(246, 198, 109, 0.34); box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.7); }
+      .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 8px 20px -6px rgba(246, 198, 109, 0.4); }
+      .btn-secondary:hover { background: #433527; border-color: rgba(246, 198, 109, 0.45); }
     }
-    @keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(246,198,109,.55)}70%{box-shadow:0 0 0 12px rgba(246,198,109,0)}100%{box-shadow:0 0 0 0 rgba(246,198,109,0)}}
-    .pulse-order{animation:pulseRing 1.8s infinite}
-    @keyframes fadeSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-    .animate-in{animation:fadeSlideUp .25s ease-out forwards}
-    @keyframes sheetUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-    .sheet-in{animation:sheetUp .24s cubic-bezier(.22,1,.36,1) forwards}
-    button,a,input,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-    :where(button,a,input,select,[tabindex]):focus-visible{outline:2px solid #F6C66D;outline-offset:2px;border-radius:.5rem}
-    .pb-safe{padding-bottom:max(.5rem,var(--safe-bottom))}
-    header.sticky{padding-top:var(--safe-top)}
-    body.mobile-shell{background:#0E0B09}
-    body.mobile-shell #app-shell-frame{width:100%;max-width:430px;margin-left:auto!important;margin-right:auto!important;min-height:100vh;min-height:100dvh;background:#17130F;box-shadow:0 0 0 1px rgba(246,198,109,.14),0 24px 60px rgba(0,0,0,.75);position:relative}
-    body.mobile-shell #customer-bottom-nav{display:block!important;width:100%;max-width:430px;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
-    body.mobile-shell #floating-cart-bar{width:calc(100% - 1.5rem);max-width:406px;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(4.75rem + var(--safe-bottom))}
-    body.mobile-shell #app-root{padding-bottom:calc(10rem + var(--safe-bottom))}
-    body.mobile-shell #toast-container{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 2rem);max-width:398px}
-    body:not(.mobile-shell) #customer-bottom-nav{display:none!important}
-    body:not(.mobile-shell) #floating-cart-bar{display:none!important}
-    body.mobile-shell .drawer-panel{margin:auto auto 0 auto!important;width:100%!important;max-width:430px!important;height:auto!important;max-height:88vh!important;max-height:88dvh!important;border-left:none!important;border-top:1px solid rgba(246,198,109,.25)!important;border-radius:1.5rem 1.5rem 0 0!important;padding-bottom:var(--safe-bottom)}
-    body.mobile-shell #modal-backdrop{align-items:flex-end!important;padding:0!important}
-    body.mobile-shell #modal-box{max-width:430px!important;border-radius:1.5rem 1.5rem 0 0!important;margin:0 auto;max-height:90vh;max-height:90dvh;padding-bottom:calc(1.25rem + var(--safe-bottom))}
-    #cart-drawer-body,#modal-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-    @media (prefers-reduced-motion:reduce){
-      html{scroll-behavior:auto}
-      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    
+    /* FIXED: 16px prevents iOS auto-zoom */
+    .input-dark {
+      background: #17130F; border: 1px solid rgba(205, 187, 165, 0.22); color: #F1E5D4; border-radius: 0.75rem;
+      padding: 0.625rem 0.875rem; font-size: 16px; width: 100%; transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    @media print{
-      body *{visibility:hidden!important}
-      #qr-poster-print,#qr-poster-print *{visibility:visible!important}
-      #qr-poster-print{position:fixed!important;inset:0!important;width:100%!important;background:#17130F!important;color:#F1E5D4!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:2rem!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-      
+    @media (min-width: 640px) { .input-dark { font-size: 0.875rem; } }
+    .input-dark:focus { outline: none; border-color: #F6C66D; box-shadow: 0 0 0 3px rgba(246, 198, 109, 0.15); }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #F6C66D 0%, #D99B39 100%); color: #17130F; font-weight: 600;
+      border-radius: 0.75rem; transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    
+    .btn-secondary {
+      background: #362B20; color: #F1E5D4; border: 1px solid rgba(246, 198, 109, 0.22); font-weight: 500;
+      border-radius: 0.75rem; transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    
+    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(246, 198, 109, 0.55); } 70% { box-shadow: 0 0 0 12px rgba(246, 198, 109, 0); } 100% { box-shadow: 0 0 0 0 rgba(246, 198, 109, 0); } }
+    .pulse-order { animation: pulseRing 1.8s infinite; }
+    
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeSlideUp 0.25s ease-out forwards; }
+    
+    @keyframes sheetUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+    .sheet-in { animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    
+    button, a, input, select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    :where(button,a,input,select,[tabindex]):focus-visible { outline: 2px solid #F6C66D; outline-offset: 2px; border-radius: 0.5rem; }
+    
+    .pb-safe { padding-bottom: max(0.5rem, var(--safe-bottom)); }
+    header.sticky { padding-top: var(--safe-top); }
+    
+    body.mobile-shell { background: #0E0B09; }
+    body.mobile-shell #app-shell-frame {
+      width: 100%; max-width: 430px; margin-left: auto !important; margin-right: auto !important;
+      min-height: 100vh; min-height: 100dvh; background: #17130F;
+      box-shadow: 0 0 0 1px rgba(246, 198, 109, 0.14), 0 24px 60px rgba(0, 0, 0, 0.75); position: relative;
+    }
+    body.mobile-shell #customer-bottom-nav {
+      display: block !important; width: 100%; max-width: 430px; left: 50% !important; right: auto !important; transform: translateX(-50%) !important;
+    }
+    body.mobile-shell #floating-cart-bar {
+      width: calc(100% - 1.5rem); max-width: 406px; left: 50% !important; right: auto !important;
+      transform: translateX(-50%) !important; bottom: calc(4.75rem + var(--safe-bottom));
+    }
+    body.mobile-shell #app-root { padding-bottom: calc(10rem + var(--safe-bottom)); }
+    body.mobile-shell #toast-container {
+      left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - 2rem); max-width: 398px;
+    }
+    body:not(.mobile-shell) #customer-bottom-nav, body:not(.mobile-shell) #floating-cart-bar { display: none !important; }
+    
+    body.mobile-shell .drawer-panel {
+      margin: auto auto 0 auto !important; width: 100% !important; max-width: 430px !important; height: auto !important;
+      max-height: 88vh !important; max-height: 88dvh !important; border-left: none !important;
+      border-top: 1px solid rgba(246, 198, 109, 0.25) !important; border-radius: 1.5rem 1.5rem 0 0 !important; padding-bottom: var(--safe-bottom);
+    }
+    body.mobile-shell #modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+    body.mobile-shell #modal-box {
+      max-width: 430px !important; border-radius: 1.5rem 1.5rem 0 0 !important; margin: 0 auto;
+      max-height: 90vh; max-height: 90dvh; padding-bottom: calc(1.25rem + var(--safe-bottom));
+    }
+    #cart-drawer-body, #modal-box { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+    
+    /* PRINT STYLES */
+    @media print {
+      body * { visibility: hidden !important; }
+      #qr-poster-print, #qr-poster-print * { visibility: visible !important; }
+      #qr-poster-print {
+        position: fixed !important; inset: 0 !important; width: 100% !important; background: #17130F !important; color: #F1E5D4 !important;
+        display: flex !important; align-items: center !important; justify-content: center !important; padding: 2rem !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
       #kot-print, #kot-print * { visibility: visible !important; }
       #kot-print {
         position: fixed !important; inset: 0 !important; background: #fff !important; color: #000 !important;
         padding: 2rem !important; font-family: monospace !important; font-size: 18px !important; line-height: 1.5 !important;
       }
     }
-    .hero-grad{background:radial-gradient(circle at 20% 10%,rgba(246,198,109,.28),transparent 55%),radial-gradient(circle at 80% 90%,rgba(217,155,57,.22),transparent 60%),linear-gradient(135deg,#292119,#17130F)}
-    .menu-thumb{background:radial-gradient(circle at 30% 30%,rgba(246,198,109,.18),transparent 60%),#17130F;display:flex;align-items:center;justify-content:center;font-size:2rem}
-    .timeline-line{position:absolute;left:15px;top:20px;bottom:-8px;width:2px;background:rgba(246,198,109,.18)}
-    .timeline-step{position:relative;padding-left:36px;padding-bottom:16px}
-    .timeline-step .bullet{position:absolute;left:8px;top:2px;width:16px;height:16px;border-radius:9999px;border:2px solid rgba(246,198,109,.35);background:#17130F;display:flex;align-items:center;justify-content:center;font-size:9px}
-    .timeline-step.done .bullet{background:#F6C66D;border-color:#F6C66D;color:#17130F}
-    .timeline-step.current .bullet{background:#F6C66D;border-color:#F6C66D;color:#17130F;box-shadow:0 0 0 4px rgba(246,198,109,.25)}
-    .menu-scroll{scroll-snap-type:x mandatory}
-    .menu-scroll > *{scroll-snap-align:start}
-    .admin-chart{position:relative;height:180px}
-    @media (min-width:640px){.admin-chart{height:220px}}
+    
+    .hero-grad { background: radial-gradient(circle at 20% 10%, rgba(246,198,109,.28), transparent 55%), radial-gradient(circle at 80% 90%, rgba(217,155,57,.22), transparent 60%), linear-gradient(135deg, #292119, #17130F); }
+    .menu-thumb { background: radial-gradient(circle at 30% 30%, rgba(246,198,109,.18), transparent 60%), #17130F; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    .timeline-line { position: absolute; left: 15px; top: 20px; bottom: -8px; width: 2px; background: rgba(246,198,109,.18); }
+    .timeline-step { position: relative; padding-left: 36px; padding-bottom: 16px; }
+    .timeline-step .bullet { position: absolute; left: 8px; top: 2px; width: 16px; height: 16px; border-radius: 9999px; border: 2px solid rgba(246,198,109,.35); background: #17130F; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+    .timeline-step.done .bullet { background: #F6C66D; border-color: #F6C66D; color: #17130F; }
+    .timeline-step.current .bullet { background: #F6C66D; border-color: #F6C66D; color: #17130F; box-shadow: 0 0 0 4px rgba(246,198,109,.25); }
+    .menu-scroll { scroll-snap-type: x mandatory; }
+    .menu-scroll > * { scroll-snap-align: start; }
+    .admin-chart { position: relative; height: 180px; }
+    @media (min-width: 640px) { .admin-chart { height: 220px; } }
   </style>
 </head>
 <body class="mobile-shell min-h-screen bg-charcoal text-cream antialiased selection:bg-saffron selection:text-charcoal">
-<div id="app-shell-frame">
+  <div id="app-shell-frame">
 
+  <!-- TOP PLATFORM NAVIGATION BAR (Original UI) -->
   <header class="sticky top-0 z-40 border-b border-saffron/15 bg-charcoal/95 backdrop-blur-md">
     <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-5 space-y-2">
       <div class="flex items-center justify-between gap-2">
@@ -105,8 +176,8 @@
             <i data-lucide="flame" class="h-5 w-5 stroke-[2.2]"></i>
           </div>
           <div class="leading-tight">
-            <div class="font-display text-base font-bold tracking-wide text-saffron">CHIKKA LITTI</div>
-            <div class="text-[11px] text-beige">Taste the Desi Tradition.</div>
+            <div id="header-brand-name" class="font-display text-base font-bold tracking-wide text-saffron">CHIKKA LITTI</div>
+            <div id="header-brand-tagline" class="text-[11px] text-beige">Taste the Desi Tradition.</div>
           </div>
         </button>
 
@@ -115,57 +186,60 @@
             <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
             <span id="realtime-label">Local</span>
           </span>
-          <button type="button" id="layout-mode-toggle" aria-pressed="false" title="Switch Mobile / Desktop"
-                  class="hidden sm:inline-flex items-center gap-1 rounded-xl border border-saffron/20 bg-espresso px-2.5 py-1.5 text-[11px] font-medium text-beige hover:text-cream transition">
+          <button type="button" id="layout-mode-toggle" aria-pressed="false" title="Switch between Mobile App view and Full Desktop view" class="hidden sm:inline-flex items-center gap-1 rounded-xl border border-saffron/20 bg-espresso px-2.5 py-1.5 text-[11px] font-medium text-beige hover:text-cream transition">
             <i data-lucide="monitor" class="h-3.5 w-3.5 text-saffron"></i>
             <span id="layout-mode-label">Desktop</span>
           </button>
           <button type="button" id="top-cart-btn" class="relative flex items-center gap-1.5 rounded-xl bg-espresso border border-saffron/25 px-2.5 py-1.5 text-xs font-semibold text-saffron hover:bg-ember transition min-h-[40px]">
             <i data-lucide="shopping-bag" class="h-4 w-4"></i>
-            <span class="sr-only">Open cart</span>
+            <span class="sr-only">Cart</span>
             <span id="top-cart-count" class="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-saffron px-1 text-[11px] font-bold text-charcoal">0</span>
           </button>
         </div>
       </div>
 
       <nav aria-label="Platform Interfaces" class="grid grid-cols-3 gap-1 rounded-xl bg-espresso p-1 border border-saffron/15" role="tablist">
-        <button type="button" role="tab" aria-selected="true" data-interface="customer"
-                class="interface-tab flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition">
-          <i data-lucide="utensils" class="h-3.5 w-3.5"></i><span>Customer</span>
+        <button type="button" role="tab" aria-selected="true" data-interface="customer" class="interface-tab flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition">
+          <i data-lucide="utensils" class="h-3.5 w-3.5"></i>
+          <span>Customer</span>
         </button>
-        <button type="button" role="tab" aria-selected="false" data-interface="kitchen"
-                class="interface-tab relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition">
-          <i data-lucide="chef-hat" class="h-3.5 w-3.5"></i><span>Kitchen</span>
+        <button type="button" role="tab" aria-selected="false" data-interface="kitchen" class="interface-tab relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition">
+          <i data-lucide="chef-hat" class="h-3.5 w-3.5"></i>
+          <span>Kitchen</span>
           <span id="kitchen-nav-badge" class="hidden ml-0.5 rounded-full bg-marigold px-1.5 py-0.5 text-[10px] font-bold text-charcoal">0</span>
         </button>
-        <button type="button" role="tab" aria-selected="false" data-interface="admin"
-                class="interface-tab flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition">
-          <i data-lucide="shield-check" class="h-3.5 w-3.5"></i><span>Admin</span>
+        <button type="button" role="tab" aria-selected="false" data-interface="admin" class="interface-tab flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition">
+          <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+          <span>Admin</span>
         </button>
       </nav>
     </div>
   </header>
 
+  <!-- MAIN DYNAMIC VIEWPORT -->
   <main id="app-root" class="mx-auto max-w-7xl px-3 pb-36 pt-3 sm:px-5"></main>
 
+  <!-- MOBILE FLOATING CART BAR -->
   <div id="floating-cart-bar" class="fixed bottom-[4.5rem] left-3 right-3 z-30 hidden">
     <button type="button" id="floating-cart-open" class="btn-primary flex w-full items-center justify-between px-4 py-3 shadow-warm min-h-[52px]">
       <div class="flex items-center gap-2.5 text-left">
-        <span id="floating-cart-qty" class="flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-charcoal/20 px-1 text-sm font-bold text-charcoal">0</span>
+        <span id="floating-cart-qty" class="flex h-7 w-7 items-center justify-center rounded-lg bg-charcoal/20 text-sm font-bold text-charcoal">0</span>
         <div>
           <div class="text-[11px] font-medium text-charcoal/80">Items in cart</div>
           <div id="floating-cart-total" class="text-sm font-bold text-charcoal">₹0</div>
         </div>
       </div>
       <div class="flex items-center gap-1 text-sm font-bold text-charcoal">
-        <span>View Cart</span><i data-lucide="chevron-right" class="h-4 w-4"></i>
+        <span>View Cart</span>
+        <i data-lucide="chevron-right" class="h-4 w-4"></i>
       </div>
     </button>
   </div>
 
+  <!-- MOBILE BOTTOM NAV -->
   <nav id="customer-bottom-nav" aria-label="Customer sections" class="fixed bottom-0 left-0 right-0 z-30 border-t border-saffron/20 bg-charcoal/95 backdrop-blur-md pb-safe sm:hidden">
     <div class="grid grid-cols-4 py-1.5">
-      <button type="button" data-cview="home" aria-current="page" class="cnav-btn flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium min-h-[44px] justify-center">
+      <button type="button" data-cview="home" class="cnav-btn flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium min-h-[44px] justify-center" aria-current="page">
         <i data-lucide="home" class="h-4 w-4"></i><span>Home</span>
       </button>
       <button type="button" data-cview="menu" class="cnav-btn flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium min-h-[44px] justify-center">
@@ -180,16 +254,16 @@
     </div>
   </nav>
 
+  <!-- CART DRAWER -->
   <div id="cart-drawer-backdrop" class="fixed inset-0 z-50 hidden flex-col justify-end sm:flex-row bg-black/70 backdrop-blur-sm">
-    <div role="dialog" aria-modal="true" aria-labelledby="drawer-title"
-         class="drawer-panel sheet-in sm:ml-auto flex max-h-[88vh] sm:max-h-full sm:h-full w-full sm:max-w-md flex-col rounded-t-3xl sm:rounded-none bg-espresso border-t sm:border-t-0 sm:border-l border-saffron/25 shadow-2xl">
+    <div class="drawer-panel sheet-in sm:ml-auto flex max-h-[88vh] sm:max-h-full sm:h-full w-full sm:max-w-md flex-col rounded-t-3xl sm:rounded-none bg-espresso border-t sm:border-t-0 sm:border-l border-saffron/25 shadow-2xl">
       <div class="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-beige/30 sm:hidden"></div>
       <div class="flex items-center justify-between border-b border-saffron/15 px-5 py-3.5">
         <div class="flex items-center gap-2">
           <i data-lucide="shopping-bag" class="h-5 w-5 text-saffron"></i>
           <h2 id="drawer-title" class="font-display text-lg font-bold text-cream">Your Order</h2>
         </div>
-        <button type="button" id="close-cart-drawer" aria-label="Close cart" class="rounded-lg p-2 text-beige hover:bg-ember hover:text-cream">
+        <button type="button" id="close-cart-drawer" class="rounded-lg p-2 text-beige hover:bg-ember hover:text-cream">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
@@ -197,986 +271,738 @@
     </div>
   </div>
 
+  <!-- UNIVERSAL MODAL -->
   <div id="modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div id="modal-box" role="dialog" aria-modal="true" class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-saffron/25 bg-espresso p-5 shadow-2xl animate-in"></div>
+    <div id="modal-box" class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-saffron/25 bg-espresso p-5 shadow-2xl animate-in"></div>
   </div>
 
+  <!-- TOAST CONTAINER -->
   <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed right-4 top-16 z-50 flex flex-col gap-2 max-w-sm"></div>
 
-</div>
+  </div>
 
-<script>
-(function () {
-  'use strict';
+  <script>
+    (function () {
+      'use strict';
 
-  /* ============================================================
-     SUPABASE CONFIG
-     ============================================================ */
-  const SUPABASE_URL      = 'https://fmggrlafxogsjyhokike.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_AERfBi7wa99ghfYMfKTqHA_KMtht4CZ';
+      /* ============================================================
+         SUPABASE CONFIG
+         ============================================================ */
+      const SUPABASE_URL      = 'https://fmggrlafxogsjyhokike.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_AERfBi7wa99ghfYMfKTqHA_KMtht4CZ';
 
-  /* ============================================================
-     MENU
-     ============================================================ */
-  const MENU = [
-    { id:'litti',    name:'Classic Litti Chokha', desc:'Roasted wheat litti, smoky chokha, ghee, chutney', price:149, cat:'signature', emoji:'🍲', veg:true,  spice:2, tag:'Bestseller' },
-    { id:'sattu',    name:'Sattu Paratha',        desc:'Stuffed gram-flour paratha, pickle & curd',           price:129, cat:'mains',     emoji:'🫓', veg:true,  spice:1 },
-    { id:'baati',    name:'Baati Chokha',         desc:'Baked baati with mashed chokha & desi ghee',          price:169, cat:'signature', emoji:'🥘', veg:true,  spice:2 },
-    { id:'kadhi',    name:'Kadhi Bhaat',          desc:'Tangy gram-flour curry with steamed rice',            price:139, cat:'mains',     emoji:'🍛', veg:true,  spice:1 },
-    { id:'dalbati',  name:'Dal Baati Platter',    desc:'Ghee-laden baatis, panchmel dal & salad',             price:199, cat:'signature', emoji:'🍱', veg:true,  spice:2, tag:'Chef Special' },
-    { id:'thekua',   name:'Thekua (4 pcs)',       desc:'Crispy jaggery & wheat cookies',                      price: 79, cat:'sweets',    emoji:'🍪', veg:true,  spice:0 },
-    { id:'malpua',   name:'Malpua',               desc:'Sweet fried pancakes, sugar syrup & rabri',           price:119, cat:'sweets',    emoji:'🥞', veg:true,  spice:0 },
-    { id:'thandai',  name:'Thandai',              desc:'Chilled spiced almond-milk cooler',                   price: 89, cat:'drinks',    emoji:'🥤', veg:true,  spice:0, tag:'Summer' },
-    { id:'lassi',    name:'Sweet Lassi',          desc:'Creamy curd smoothie, hint of cardamom',              price: 79, cat:'drinks',    emoji:'🥛', veg:true,  spice:0 },
-    { id:'rasgulla', name:'Rasgulla (2 pcs)',     desc:'Spongy cottage-cheese dumplings in syrup',            price: 69, cat:'sweets',    emoji:'🍮', veg:true,  spice:0 },
-  ];
-  const CATS = [
-    { id:'all', label:'All' }, { id:'signature', label:'Signature' },
-    { id:'mains', label:'Mains' }, { id:'sweets', label:'Sweets' }, { id:'drinks', label:'Drinks' },
-  ];
-  const STATUS_FLOW = ['pending','preparing','ready','completed'];
-  const STATUS_LABEL = { pending:'Order placed', preparing:'Preparing', ready:'Ready for pickup', completed:'Completed' };
-  const STATUS_COLOR = {
-    pending:'bg-amber-500/15 text-amber-300 border-amber-500/30',
-    preparing:'bg-blue-500/15 text-blue-300 border-blue-500/30',
-    ready:'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-    completed:'bg-neutral-500/15 text-neutral-300 border-neutral-500/30'
-  };
+      /* ============================================================
+         MENU & DATA
+         ============================================================ */
+      const MENU = [
+        { id:'litti',    name:'Classic Litti Chokha', desc:'Roasted wheat litti, smoky chokha, ghee, chutney', price:149, cat:'signature', emoji:'🍲', veg:true,  spice:2, tag:'Bestseller' },
+        { id:'sattu',    name:'Sattu Paratha',        desc:'Stuffed gram-flour paratha, pickle & curd',           price:129, cat:'mains',     emoji:'🫓', veg:true,  spice:1 },
+        { id:'baati',    name:'Baati Chokha',         desc:'Baked baati with mashed chokha & desi ghee',          price:169, cat:'signature', emoji:'🥘', veg:true,  spice:2 },
+        { id:'kadhi',    name:'Kadhi Bhaat',          desc:'Tangy gram-flour curry with steamed rice',            price:139, cat:'mains',     emoji:'🍛', veg:true,  spice:1 },
+        { id:'dalbati',  name:'Dal Baati Platter',    desc:'Ghee-laden baatis, panchmel dal & salad',             price:199, cat:'signature', emoji:'🍱', veg:true,  spice:2, tag:'Chef Special' },
+        { id:'thekua',   name:'Thekua (4 pcs)',       desc:'Crispy jaggery & wheat cookies',                      price: 79, cat:'sweets',    emoji:'🍪', veg:true,  spice:0 },
+        { id:'malpua',   name:'Malpua',               desc:'Sweet fried pancakes, sugar syrup & rabri',           price:119, cat:'sweets',    emoji:'🥞', veg:true,  spice:0 },
+        { id:'thandai',  name:'Thandai',              desc:'Chilled spiced almond-milk cooler',                   price: 89, cat:'drinks',    emoji:'🥤', veg:true,  spice:0, tag:'Summer' },
+        { id:'lassi',    name:'Sweet Lassi',          desc:'Creamy curd smoothie, hint of cardamom',              price: 79, cat:'drinks',    emoji:'🥛', veg:true,  spice:0 },
+        { id:'rasgulla', name:'Rasgulla (2 pcs)',     desc:'Spongy cottage-cheese dumplings in syrup',            price: 69, cat:'sweets',    emoji:'🍮', veg:true,  spice:0 },
+      ];
+      const CATS = [
+        { id:'all', label:'All' }, { id:'signature', label:'Signature' },
+        { id:'mains', label:'Mains' }, { id:'sweets', label:'Sweets' }, { id:'drinks', label:'Drinks' },
+      ];
+      const STATUS_FLOW = ['pending','preparing','ready','completed'];
+      const STATUS_LABEL = { pending:'Order placed', preparing:'Preparing', ready:'Ready for pickup', completed:'Completed' };
+      const STATUS_COLOR = {
+        pending:'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        preparing:'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        ready:'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        completed:'bg-neutral-500/15 text-neutral-300 border-neutral-500/30'
+      };
 
-  /* ============================================================
-     SUPABASE INIT
-     ============================================================ */
-  const SUPABASE_CONFIGURED = (
-    typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('http') && !SUPABASE_URL.includes('YOUR_') &&
-    typeof SUPABASE_ANON_KEY === 'string' && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_') &&
-    typeof window.supabase !== 'undefined'
-  );
-  let supabase = null;
-  if (SUPABASE_CONFIGURED) {
-    try { supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
-    catch (err) { console.error('Supabase init failed:', err); supabase = null; }
-  }
-
-  const DEVICE_ID = (() => {
-    try {
-      let id = localStorage.getItem('cl_device_id');
-      if (!id) { id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('cl_device_id', id); }
-      return id;
-    } catch (e) { return 'dev_' + Math.random().toString(36).slice(2); }
-  })();
-
-  /* ============================================================
-     LOCAL STATE
-     ============================================================ */
-  const LS_KEY = 'cl_state_v5'; // bumped version
-  const defaultState = () => ({ cart:{}, orders:[], loyalty:0, view:'customer', cview:'home', cat:'all', tableNo: '' });
-  let state = (() => {
-    try {
-      const raw = localStorage.getItem(LS_KEY);
-      if (!raw) return defaultState();
-      const s = JSON.parse(raw);
-      return Object.assign(defaultState(), s, { view:'customer', cview: s.cview || 'home' });
-    } catch (e) { return defaultState(); }
-  })();
-
-  const money = n => '₹' + Number(n).toLocaleString('en-IN');
-  const saveState = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} };
-
-  /* ============================================================
-     AUDIO ALERT (Kitchen)
-     ============================================================ */
-  function playDing() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(800, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.1);
-      gain.gain.setValueAtTime(0.5, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.5);
-    } catch(e) { console.log('Audio blocked by browser'); }
-  }
-
-  /* ============================================================
-     TOAST
-     ============================================================ */
-  function toast(msg, type) {
-    type = type || 'info';
-    const c = document.getElementById('toast-container');
-    if (!c) return;
-    const colors = {
-      info:    'border-saffron/30 bg-espresso text-cream',
-      success: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200',
-      warn:    'border-amber-500/40 bg-amber-500/15 text-amber-200',
-      error:   'border-rose-500/40 bg-rose-500/15 text-rose-200',
-    };
-    const el = document.createElement('div');
-    el.className = 'animate-in rounded-xl border ' + (colors[type] || colors.info) + ' px-3 py-2.5 text-sm shadow-warm';
-    el.textContent = msg;
-    c.appendChild(el);
-    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; }, 2600);
-    setTimeout(() => el.remove(), 2900);
-  }
-
-  /* ============================================================
-     REALTIME STATUS PILL
-     ============================================================ */
-  function setRealtimePill(status) {
-    const pill = document.getElementById('realtime-pill');
-    const label = document.getElementById('realtime-label');
-    if (!pill || !label) return;
-    pill.className = 'inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-medium';
-    if (status === 'connected') {
-      pill.classList.add('border-emerald-500/30','bg-emerald-500/10','text-emerald-300');
-      pill.firstElementChild.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse';
-      label.textContent = 'Live';
-    } else if (status === 'connecting') {
-      pill.classList.add('border-amber-500/30','bg-amber-500/10','text-amber-300');
-      pill.firstElementChild.className = 'h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse';
-      label.textContent = 'Connecting';
-    } else {
-      pill.classList.add('border-neutral-500/30','bg-neutral-500/10','text-neutral-300');
-      pill.firstElementChild.className = 'h-1.5 w-1.5 rounded-full bg-neutral-400';
-      label.textContent = 'Local';
-    }
-  }
-
-  /* ============================================================
-     ORDER ROW MAPPERS
-     ============================================================ */
-  function rowToOrder(row) {
-    return {
-      id: row.id,
-      code: row.order_code,
-      items: row.items,
-      subtotal: Number(row.subtotal),
-      tax: Number(row.tax),
-      total: Number(row.total),
-      status: row.status,
-      tableNo: row.table_number || '',
-      placedAt: new Date(row.placed_at).getTime(),
-      deviceId: row.device_id,
-    };
-  }
-  function orderToRow(o) {
-    return {
-      order_code: o.code,
-      items: o.items,
-      subtotal: o.subtotal,
-      tax: o.tax,
-      total: o.total,
-      status: o.status,
-      table_number: o.tableNo || null,
-      device_id: DEVICE_ID,
-    };
-  }
-
-  /* ============================================================
-     CART
-     ============================================================ */
-  const cartCount = () => Object.values(state.cart).reduce((a,b)=>a+b,0);
-  const cartSubtotal = () => Object.entries(state.cart).reduce((s,[id,q]) => {
-    const m = MENU.find(x=>x.id===id); return s + (m?m.price*q:0);
-  }, 0);
-  const cartTax = () => Math.round(cartSubtotal()*0.05);
-  const cartTotal = () => cartSubtotal() + cartTax();
-
-  function addToCart(id) {
-    state.cart[id] = (state.cart[id]||0) + 1;
-    saveState();
-    refreshCartUI();
-    const item = MENU.find(m=>m.id===id);
-    toast(item.name + ' added', 'success');
-  }
-  function decFromCart(id) {
-    if (!state.cart[id]) return;
-    state.cart[id]--;
-    if (state.cart[id] <= 0) delete state.cart[id];
-    saveState();
-    refreshCartUI();
-    renderCartDrawer();
-  }
-  function refreshCartUI() {
-    const count = cartCount();
-    const badge = document.getElementById('top-cart-count');
-    if (badge) badge.textContent = count;
-    const floatBar = document.getElementById('floating-cart-bar');
-    if (floatBar) floatBar.classList.toggle('hidden', count === 0 || state.view !== 'customer');
-    const qty = document.getElementById('floating-cart-qty');
-    const tot = document.getElementById('floating-cart-total');
-    if (qty) qty.textContent = count;
-    if (tot) tot.textContent = money(cartTotal());
-    updateKitchenBadge();
-  }
-  function updateKitchenBadge() {
-    const active = state.orders.filter(o => o.status === 'pending' || o.status === 'preparing').length;
-    const badge = document.getElementById('kitchen-nav-badge');
-    if (badge) { badge.textContent = active; badge.classList.toggle('hidden', active === 0); }
-  }
-
-  /* ============================================================
-     CART DRAWER
-     ============================================================ */
-  function renderCartDrawer() {
-    const body = document.getElementById('cart-drawer-body');
-    if (!body) return;
-    const ids = Object.keys(state.cart);
-    if (!ids.length) {
-      body.innerHTML =
-        '<div class="flex flex-col items-center justify-center py-14 text-center">' +
-          '<div class="flex h-14 w-14 items-center justify-center rounded-full bg-ember text-beige"><i data-lucide="shopping-bag" class="h-7 w-7"></i></div>' +
-          '<p class="mt-4 font-medium text-cream">Your cart is empty</p>' +
-          '<p class="mt-1 text-sm text-beige">Add something delicious to get started.</p>' +
-          '<button type="button" data-go-menu class="btn-primary mt-5 px-5 py-2.5 text-sm">Browse Menu</button>' +
-        '</div>';
-      if (window.lucide) lucide.createIcons();
-      return;
-    }
-    const rows = ids.map(id => {
-      const it = MENU.find(m=>m.id===id);
-      if (!it) return '';
-      return (
-        '<div class="flex items-center gap-3 rounded-xl border border-saffron/10 bg-charcoal p-3 mb-2">' +
-          '<div class="menu-thumb h-14 w-14 shrink-0 rounded-lg">' + it.emoji + '</div>' +
-          '<div class="min-w-0 flex-1"><div class="truncate text-sm font-semibold text-cream">' + it.name + '</div><div class="text-xs text-beige">' + money(it.price) + '</div></div>' +
-          '<div class="flex items-center gap-1.5">' +
-            '<button type="button" data-dec="' + id + '" aria-label="Decrease" class="flex h-8 w-8 items-center justify-center rounded-lg bg-ember text-saffron"><i data-lucide="minus" class="h-3.5 w-3.5"></i></button>' +
-            '<span class="w-5 text-center text-sm font-semibold text-cream">' + state.cart[id] + '</span>' +
-            '<button type="button" data-add="' + id + '" aria-label="Increase" class="flex h-8 w-8 items-center justify-center rounded-lg bg-ember text-saffron"><i data-lucide="plus" class="h-3.5 w-3.5"></i></button>' +
-          '</div>' +
-        '</div>'
+      /* ============================================================
+         SUPABASE INIT
+         ============================================================ */
+      const SUPABASE_CONFIGURED = (
+        typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('http') && !SUPABASE_URL.includes('YOUR_') &&
+        typeof SUPABASE_ANON_KEY === 'string' && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_') &&
+        typeof window.supabase !== 'undefined'
       );
-    }).join('');
+      let supabase = null;
+      if (SUPABASE_CONFIGURED) {
+        try { supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+        catch (err) { console.error('Supabase init failed:', err); supabase = null; }
+      }
 
-    const sub = cartSubtotal();
-    const tax = cartTax();
-    const total = sub + tax;
-    const canRedeem = state.loyalty >= 100;
-    const discount = state._usePoints && canRedeem ? 50 : 0;
+      const DEVICE_ID = (() => {
+        try {
+          let id = localStorage.getItem('cl_device_id');
+          if (!id) { id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('cl_device_id', id); }
+          return id;
+        } catch (e) { return 'dev_' + Math.random().toString(36).slice(2); }
+      })();
 
-    body.innerHTML =
-      '<div class="space-y-1">' + rows + '</div>' +
-      '<div class="mt-4 space-y-1.5 rounded-xl border border-saffron/15 bg-charcoal p-3 text-sm">' +
-        '<div class="flex items-center justify-between border-b border-saffron/10 pb-2 mb-2">' +
-          '<span class="text-xs font-medium text-beige">Table / Dine-in No.</span>' +
-          '<input type="text" id="table-input" placeholder="e.g. 4" value="' + (state.tableNo || '') + '" class="w-20 rounded border border-saffron/20 bg-charcoal px-2 py-1 text-center text-sm text-cream placeholder:text-beige/40 focus:border-saffron focus:outline-none">' +
-        '</div>' +
-        '<div class="flex justify-between text-beige"><span>Subtotal</span><span>' + money(sub) + '</span></div>' +
-        '<div class="flex justify-between text-beige"><span>Tax (5%)</span><span>' + money(tax) + '</span></div>' +
-        (canRedeem ?
-          '<label class="flex items-center justify-between gap-2 pt-1 border-t border-saffron/10">' +
-            '<span class="flex items-center gap-1.5 text-saffron text-xs font-medium"><input type="checkbox" data-redeem class="accent-saffron" ' + (state._usePoints?'checked':'') + '> Redeem 100 pts (−₹50)</span>' +
-            '<span class="text-saffron text-xs font-semibold">−₹' + discount + '</span>' +
-          '</label>' : '') +
-        '<div class="flex justify-between pt-1 border-t border-saffron/10 text-base font-bold text-cream"><span>Total</span><span>' + money(total - discount) + '</span></div>' +
-      '</div>' +
-      '<button type="button" data-checkout class="btn-primary mt-4 w-full py-3 text-base">Place Order · ' + money(total - discount) + '</button>' +
-      '<button type="button" data-clear-cart class="mt-2 w-full py-2 text-xs text-beige hover:text-cream">Clear cart</button>';
+      /* ============================================================
+         STATE
+         ============================================================ */
+      const LS_KEY = 'cl_state_v6';
+      const defaultState = () => ({ cart:{}, orders:[], loyalty:0, view:'customer', cview:'home', cat:'all', tableNo: '' });
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (!raw) return defaultState();
+          const s = JSON.parse(raw);
+          return Object.assign(defaultState(), s, { view:'customer', cview: s.cview || 'home' });
+        } catch (e) { return defaultState(); }
+      })();
 
-    if (window.lucide) lucide.createIcons();
-  }
+      const money = n => '₹' + Number(n).toLocaleString('en-IN');
+      const saveState = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} };
 
-  /* ============================================================
-     CHECKOUT
-     ============================================================ */
-  let checkoutInFlight = false;
+      /* ============================================================
+         AUDIO & UI HELPERS
+         ============================================================ */
+      function playDing() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(800, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.5, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.5);
+        } catch(e) {}
+      }
 
-  async function checkout() {
-    if (checkoutInFlight) return;
-    const ids = Object.keys(state.cart);
-    if (!ids.length) return;
+      function toast(msg, type) {
+        type = type || 'info';
+        const c = document.getElementById('toast-container');
+        if (!c) return;
+        const colors = { info: 'border-saffron/30 bg-espresso text-cream', success: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200', warn: 'border-amber-500/40 bg-amber-500/15 text-amber-200', error: 'border-rose-500/40 bg-rose-500/15 text-rose-200' };
+        const el = document.createElement('div');
+        el.className = 'animate-in rounded-xl border ' + (colors[type] || colors.info) + ' px-3 py-2.5 text-sm shadow-warm';
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; }, 2600);
+        setTimeout(() => el.remove(), 2900);
+      }
 
-    const items = ids.map(id => {
-      const m = MENU.find(x=>x.id===id);
-      return { id, name:m.name, price:m.price, qty:state.cart[id], emoji:m.emoji };
-    });
-    const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
-    const tax = Math.round(subtotal*0.05);
-    const canRedeem = state.loyalty >= 100;
-    const usedPoints = state._usePoints && canRedeem ? 100 : 0;
-    const discount = usedPoints ? 50 : 0;
-    const total = subtotal + tax - discount;
-    const earned = Math.floor(total/10);
-    const code = '#' + Date.now().toString(36).slice(-5).toUpperCase();
-    
-    // Read table number from input
-    const tableInput = document.getElementById('table-input');
-    const tableNo = tableInput ? tableInput.value.trim() : state.tableNo;
-    state.tableNo = tableNo;
-
-    const localOrder = {
-      id: 'local_' + Date.now(),
-      code, items, subtotal, tax, total,
-      status: 'pending', placedAt: Date.now(), deviceId: DEVICE_ID,
-      tableNo
-    };
-
-    checkoutInFlight = true;
-    const btn = document.querySelector('[data-checkout]');
-    if (btn) { btn.disabled = true; btn.textContent = 'Placing order…'; }
-
-    try {
-      if (supabase) {
-        const { data, error } = await supabase.from('orders').insert(orderToRow(localOrder)).select().single();
-        if (error) {
-          console.error('Order insert failed:', error);
-          toast('Could not reach kitchen. Saved locally.', 'warn');
-        } else if (data) {
-          localOrder.id = data.id;
-          localOrder.placedAt = new Date(data.placed_at).getTime();
+      function setRealtimePill(status) {
+        const pill = document.getElementById('realtime-pill'); const label = document.getElementById('realtime-label');
+        if (!pill || !label) return;
+        pill.className = 'inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-medium';
+        if (status === 'connected') {
+          pill.classList.add('border-emerald-500/30','bg-emerald-500/10','text-emerald-300');
+          pill.firstElementChild.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse';
+          label.textContent = 'Live';
+        } else if (status === 'connecting') {
+          pill.classList.add('border-amber-500/30','bg-amber-500/10','text-amber-300');
+          pill.firstElementChild.className = 'h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse';
+          label.textContent = 'Connecting';
+        } else {
+          pill.classList.add('border-neutral-500/30','bg-neutral-500/10','text-neutral-300');
+          pill.firstElementChild.className = 'h-1.5 w-1.5 rounded-full bg-neutral-400';
+          label.textContent = 'Local';
         }
-      } else {
-        toast('Local mode — order stays on this device.', 'warn');
       }
 
-      if (usedPoints) state.loyalty -= usedPoints;
-      state.loyalty += earned;
-      state._usePoints = false;
-      state.orders.unshift(localOrder);
-      state.cart = {};
-      saveState();
-      refreshCartUI();
-      window.CLShell.closeDrawer();
-      toast('Order ' + code + ' placed!', 'success');
-      setCustomerView('track');
-    } catch (err) {
-      console.error(err);
-      toast('Order failed. Try again.', 'error');
-    } finally {
-      checkoutInFlight = false;
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  /* ============================================================
-     ADVANCE ORDER STATUS
-     ============================================================ */
-  async function advanceOrder(orderId) {
-    const order = state.orders.find(o => String(o.id) === String(orderId));
-    if (!order) return;
-    const idx = STATUS_FLOW.indexOf(order.status);
-    if (idx < 0 || idx >= STATUS_FLOW.length - 1) return;
-    const newStatus = STATUS_FLOW[idx + 1];
-    const prevStatus = order.status;
-
-    order.status = newStatus;
-    saveState();
-    if (state.view === 'kitchen') renderKitchen();
-    else if (state.view === 'admin') renderAdmin();
-
-    if (supabase && typeof order.id === 'number') {
-      const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', order.id);
-      if (error) {
-        console.error('Status update failed:', error);
-        order.status = prevStatus;
-        saveState();
-        if (state.view === 'kitchen') renderKitchen();
-        else if (state.view === 'admin') renderAdmin();
-        toast('Could not sync status change', 'error');
-        return;
+      /* ============================================================
+         DATA MAPPERS
+         ============================================================ */
+      function rowToOrder(row) {
+        return { id: row.id, code: row.order_code, items: row.items, subtotal: Number(row.subtotal), tax: Number(row.tax), total: Number(row.total), status: row.status, tableNo: row.table_number || '', placedAt: new Date(row.placed_at).getTime(), deviceId: row.device_id };
       }
-    }
-    toast('Order ' + order.code + ' → ' + STATUS_LABEL[newStatus], 'info');
-  }
+      function orderToRow(o) {
+        return { order_code: o.code, items: o.items, subtotal: o.subtotal, tax: o.tax, total: o.total, status: o.status, table_number: o.tableNo || null, device_id: DEVICE_ID };
+      }
 
-  /* ============================================================
-     PRINT KITCHEN TICKET
-     ============================================================ */
-  function printKOT(orderId) {
-    const order = state.orders.find(o => String(o.id) === String(orderId));
-    if (!order) return;
+      /* ============================================================
+         CART LOGIC
+         ============================================================ */
+      const cartCount = () => Object.values(state.cart).reduce((a,b)=>a+b,0);
+      const cartSubtotal = () => Object.entries(state.cart).reduce((s,[id,q]) => { const m = MENU.find(x=>x.id===id); return s + (m?m.price*q:0); }, 0);
+      const cartTax = () => Math.round(cartSubtotal()*0.05);
+      const cartTotal = () => cartSubtotal() + cartTax();
 
-    let poster = document.getElementById('kot-print');
-    if (!poster) { poster = document.createElement('div'); poster.id = 'kot-print'; document.body.appendChild(poster); }
-    
-    const itemsHtml = order.items.map(function(i) { 
-      return '<div style="font-size:24px; font-weight:bold; margin-bottom:8px;">' + i.qty + ' x ' + i.name + '</div>'; 
-    }).join('');
-    
-    poster.innerHTML = 
-      '<div style="text-align:left; max-width:400px; margin:0 auto;">' +
-        '<div style="font-size:32px; font-weight:bold; border-bottom:2px dashed #000; padding-bottom:8px; margin-bottom:16px;">KITCHEN ORDER</div>' +
-        '<div style="font-size:20px; margin-bottom:8px;">Order: ' + order.code + '</div>' +
-        '<div style="font-size:28px; font-weight:bold; margin-bottom:16px; background:#eee; padding:8px;">TABLE: ' + (order.tableNo || 'N/A') + '</div>' +
-        '<div style="border-bottom:2px dashed #000; padding-bottom:16px; margin-bottom:16px;">' + itemsHtml + '</div>' +
-        '<div style="font-size:16px; color:#555;">' + new Date(order.placedAt).toLocaleString() + '</div>' +
-      '</div>';
-    window.print();
-  }
-
-  /* ============================================================
-     REALTIME SUBSCRIPTIONS
-     ============================================================ */
-  let realtimeChannel = null;
-
-  function subscribeToRealtime() {
-    if (!supabase || realtimeChannel) return;
-    setRealtimePill('connecting');
-
-    realtimeChannel = supabase
-      .channel('orders-stream')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => {
-        const row = payload.new;
-        if (row.device_id === DEVICE_ID) return; // ignore own echo
-        if (state.orders.some(o => String(o.id) === String(row.id))) return;
-        
-        const order = rowToOrder(row);
-        state.orders.unshift(order);
-        saveState();
-        
-        if (state.view === 'kitchen') renderKitchen();
-        else if (state.view === 'admin') renderAdmin();
-        else if (state.view === 'customer' && state.cview === 'track') renderCustomer();
-        
+      function addToCart(id) {
+        state.cart[id] = (state.cart[id]||0) + 1; saveState(); refreshCartUI();
+        toast(MENU.find(m=>m.id===id).name + ' added', 'success');
+      }
+      function decFromCart(id) {
+        if (!state.cart[id]) return;
+        state.cart[id]--; if (state.cart[id] <= 0) delete state.cart[id];
+        saveState(); refreshCartUI(); renderCartDrawer();
+      }
+      function refreshCartUI() {
+        const count = cartCount(); const badge = document.getElementById('top-cart-count');
+        if (badge) badge.textContent = count;
+        const floatBar = document.getElementById('floating-cart-bar');
+        if (floatBar) floatBar.classList.toggle('hidden', count === 0 || state.view !== 'customer');
+        const qty = document.getElementById('floating-cart-qty'); const tot = document.getElementById('floating-cart-total');
+        if (qty) qty.textContent = count;
+        if (tot) tot.textContent = money(cartTotal());
         updateKitchenBadge();
-        playDing(); // Play ding for kitchen
-        toast('New order ' + order.code + ' received', 'info');
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
-        const row = payload.new;
-        const local = state.orders.find(o => String(o.id) === String(row.id));
-        if (!local) return;
-        local.status = row.status;
-        saveState();
-        if (state.view === 'kitchen') renderKitchen();
-        else if (state.view === 'admin') renderAdmin();
-        else if (state.view === 'customer' && state.cview === 'track') renderCustomer();
-      })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') setRealtimePill('connected');
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-          setRealtimePill('local');
-          realtimeChannel = null;
-          setTimeout(subscribeToRealtime, 4000);
+      }
+      function updateKitchenBadge() {
+        const active = state.orders.filter(o => o.status === 'pending' || o.status === 'preparing').length;
+        const badge = document.getElementById('kitchen-nav-badge');
+        if (badge) { badge.textContent = active; badge.classList.toggle('hidden', active === 0); }
+      }
+
+      /* ============================================================
+         CART DRAWER RENDERER
+         ============================================================ */
+      function renderCartDrawer() {
+        const body = document.getElementById('cart-drawer-body');
+        if (!body) return;
+        const ids = Object.keys(state.cart);
+        
+        if (!ids.length) {
+          body.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-14 text-center">
+              <div class="flex h-14 w-14 items-center justify-center rounded-full bg-ember text-beige"><i data-lucide="shopping-bag" class="h-7 w-7"></i></div>
+              <p class="mt-4 font-medium text-cream">Your cart is empty</p>
+              <p class="mt-1 text-sm text-beige">Add something delicious to get started.</p>
+              <button type="button" data-go-menu class="btn-primary mt-5 px-5 py-2.5 text-sm">Browse Menu</button>
+            </div>`;
+          if (window.lucide) lucide.createIcons(); return;
         }
-      });
-  }
 
-  async function loadOrdersFromServer() {
-    if (!supabase) { setRealtimePill('local'); return; }
-    try {
-      const { data, error } = await supabase.from('orders').select('*').order('placed_at', { ascending: false }).limit(100);
-      if (error) { console.error(error); setRealtimePill('local'); return; }
-      state.orders = data.map(rowToOrder);
-      saveState();
-    } catch (err) {
-      console.error(err);
-      setRealtimePill('local');
-    }
-  }
+        const rows = ids.map(id => {
+          const it = MENU.find(m=>m.id===id); if (!it) return '';
+          return `
+            <div class="flex items-center gap-3 rounded-xl border border-saffron/10 bg-charcoal p-3 mb-2">
+              <div class="menu-thumb h-14 w-14 shrink-0 rounded-lg">${it.emoji}</div>
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-semibold text-cream">${it.name}</div>
+                <div class="text-xs text-beige">${money(it.price)}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-dec="${id}" aria-label="Decrease" class="flex h-8 w-8 items-center justify-center rounded-lg bg-ember text-saffron"><i data-lucide="minus" class="h-3.5 w-3.5"></i></button>
+                <span class="w-5 text-center text-sm font-semibold text-cream">${state.cart[id]}</span>
+                <button type="button" data-add="${id}" aria-label="Increase" class="flex h-8 w-8 items-center justify-center rounded-lg bg-ember text-saffron"><i data-lucide="plus" class="h-3.5 w-3.5"></i></button>
+              </div>
+            </div>`;
+        }).join('');
 
-  /* ============================================================
-     VIEWS — CUSTOMER
-     ============================================================ */
-  function setCustomerView(view) {
-    state.cview = view;
-    saveState();
-    document.querySelectorAll('.cnav-btn').forEach(b=>{
-      const on = b.dataset.cview === view;
-      b.classList.toggle('text-saffron', on);
-      b.classList.toggle('text-beige', !on);
-      b.setAttribute('aria-current', on ? 'page' : 'false');
-    });
-    renderCustomer();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+        const sub = cartSubtotal(); const tax = cartTax(); const total = sub + tax;
+        const canRedeem = state.loyalty >= 100; const discount = state._usePoints && canRedeem ? 50 : 0;
 
-  function renderCustomer() {
-    const root = document.getElementById('app-root');
-    if (state.cview === 'home') root.innerHTML = viewCustomerHome();
-    else if (state.cview === 'menu') root.innerHTML = viewCustomerMenu();
-    else if (state.cview === 'track') root.innerHTML = viewCustomerTrack();
-    else if (state.cview === 'loyalty') root.innerHTML = viewCustomerLoyalty();
-    if (window.lucide) lucide.createIcons();
-    refreshCartUI();
-  }
+        body.innerHTML = `
+          <div class="space-y-1">${rows}</div>
+          <div class="mt-4 space-y-1.5 rounded-xl border border-saffron/15 bg-charcoal p-3 text-sm">
+            <div class="flex items-center justify-between border-b border-saffron/10 pb-2 mb-2">
+              <span class="text-xs font-medium text-beige">Table / Dine-in No.</span>
+              <input type="text" id="table-input" placeholder="e.g. 4" value="${state.tableNo || ''}" class="w-20 rounded border border-saffron/20 bg-charcoal px-2 py-1 text-center text-sm text-cream placeholder:text-beige/40 focus:border-saffron focus:outline-none">
+            </div>
+            <div class="flex justify-between text-beige"><span>Subtotal</span><span>${money(sub)}</span></div>
+            <div class="flex justify-between text-beige"><span>Tax (5%)</span><span>${money(tax)}</span></div>
+            ${canRedeem ? `
+              <label class="flex items-center justify-between gap-2 pt-1 border-t border-saffron/10">
+                <span class="flex items-center gap-1.5 text-saffron text-xs font-medium"><input type="checkbox" data-redeem class="accent-saffron" ${state._usePoints?'checked':''}> Redeem 100 pts (−₹50)</span>
+                <span class="text-saffron text-xs font-semibold">−₹${discount}</span>
+              </label>` : ''}
+            <div class="flex justify-between pt-1 border-t border-saffron/10 text-base font-bold text-cream"><span>Total</span><span>${money(total - discount)}</span></div>
+          </div>
+          <button type="button" data-checkout class="btn-primary mt-4 w-full py-3 text-base">Place Order · ${money(total - discount)}</button>
+          <button type="button" data-clear-cart class="mt-2 w-full py-2 text-xs text-beige hover:text-cream">Clear cart</button>
+        `;
+        if (window.lucide) lucide.createIcons();
+      }
 
-  function viewCustomerHome() {
-    const featured = MENU.filter(m=>m.tag || m.cat==='signature').slice(0,4);
-    const active = state.orders.find(o => o.status !== 'completed');
-    return (
-      '<section class="hero-grad overflow-hidden rounded-2xl border border-saffron/20">' +
-        '<div class="grid grid-cols-1 sm:grid-cols-2">' +
-          '<div class="order-2 sm:order-1 p-5 sm:p-8">' +
-            '<span class="inline-flex items-center gap-1 rounded-full border border-saffron/30 bg-charcoal/40 px-2.5 py-1 text-[11px] font-medium text-saffron"><i data-lucide="sparkles" class="h-3 w-3"></i> Authentic Bihari Kitchen</span>' +
-            '<h1 class="mt-3 font-display text-3xl font-bold leading-tight text-cream sm:text-4xl">Taste the Desi <span class="text-saffron">Tradition</span></h1>' +
-            '<p class="mt-2 max-w-md text-sm text-beige">Slow-roasted litti, smoky chokha and sweets — cooked the way our grandmothers did.</p>' +
-            '<div class="mt-5 flex flex-wrap gap-2">' +
-              '<button type="button" data-go-menu class="btn-primary flex items-center gap-1.5 px-4 py-2.5 text-sm"><i data-lucide="book-open" class="h-4 w-4"></i> View Menu</button>' +
-              '<button type="button" data-go-track class="btn-secondary flex items-center gap-1.5 px-4 py-2.5 text-sm"><i data-lucide="clock" class="h-4 w-4"></i> Track Order</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="order-1 sm:order-2 relative flex items-center justify-center p-6" aria-hidden="true"><div class="text-[110px] leading-none drop-shadow-lg sm:text-[140px]">🍲</div></div>' +
-        '</div>' +
-      '</section>' +
-      (active ?
-        '<section class="mt-4">' +
-          '<button type="button" data-go-track class="card-surface card-surface-hover w-full rounded-xl p-3 text-left flex items-center gap-3">' +
-            '<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-saffron/15 text-saffron pulse-order"><i data-lucide="chef-hat" class="h-5 w-5"></i></div>' +
-            '<div class="min-w-0 flex-1"><div class="flex items-center gap-2 text-xs text-beige"><span>Order ' + active.code + '</span><span class="h-2 w-2 rounded-full ' + (active.status==='ready'?'bg-emerald-400':active.status==='preparing'?'bg-blue-400':'bg-amber-400') + '"></span><span>' + STATUS_LABEL[active.status] + '</span></div><div class="mt-0.5 text-sm font-semibold text-cream">' + (active.tableNo ? 'Table ' + active.tableNo + ' · ' : '') + 'Tap to track</div></div>' +
-            '<i data-lucide="chevron-right" class="h-4 w-4 text-beige"></i>' +
-          '</button>' +
-        '</section>' : '') +
-      '<section class="mt-5">' +
-        '<div class="mb-2 flex items-center justify-between"><h2 class="font-display text-lg font-bold text-cream">Featured</h2><button type="button" data-go-menu class="text-xs font-medium text-saffron">See all</button></div>' +
-        '<div class="menu-scroll -mx-3 flex gap-3 overflow-x-auto px-3 pb-2 no-scrollbar">' + featured.map(menuCardWide).join('') + '</div>' +
-      '</section>' +
-      '<section class="mt-5 grid grid-cols-2 gap-3">' +
-        '<button type="button" data-go-loyalty class="card-surface card-surface-hover rounded-xl p-4 text-left"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-saffron/15 text-saffron"><i data-lucide="award" class="h-5 w-5"></i></div><div class="mt-2 text-sm font-semibold text-cream">Rewards</div><div class="text-xs text-beige">' + state.loyalty + ' pts</div></button>' +
-        '<button type="button" data-go-track class="card-surface card-surface-hover rounded-xl p-4 text-left"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-saffron/15 text-saffron"><i data-lucide="clock" class="h-5 w-5"></i></div><div class="mt-2 text-sm font-semibold text-cream">Orders</div><div class="text-xs text-beige">' + state.orders.length + ' total</div></button>' +
-      '</section>'
-    );
-  }
+      /* ============================================================
+         CHECKOUT & ORDER LIFECYCLE
+         ============================================================ */
+      let checkoutInFlight = false;
+      async function checkout() {
+        if (checkoutInFlight) return;
+        const ids = Object.keys(state.cart); if (!ids.length) return;
 
-  function menuCardWide(m) {
-    return (
-      '<article class="card-surface card-surface-hover w-[220px] shrink-0 overflow-hidden rounded-xl">' +
-        '<div class="menu-thumb h-28 w-full">' + m.emoji + '</div>' +
-        '<div class="p-3">' +
-          '<div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-tight text-cream">' + m.name + '</h3>' + (m.veg ? '<span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-sm border border-emerald-400 p-[1px]"><span class="block h-full w-full rounded-sm bg-emerald-400"></span></span>' : '') + '</div>' +
-          '<p class="mt-0.5 line-clamp-2 text-[11px] text-beige">' + m.desc + '</p>' +
-          '<div class="mt-2 flex items-center justify-between"><span class="text-sm font-bold text-saffron">' + money(m.price) + '</span><button type="button" data-add="' + m.id + '" class="btn-primary flex items-center gap-1 px-2.5 py-1.5 text-xs"><i data-lucide="plus" class="h-3.5 w-3.5"></i> Add</button></div>' +
-        '</div>' +
-      '</article>'
-    );
-  }
+        const items = ids.map(id => { const m = MENU.find(x=>x.id===id); return { id, name:m.name, price:m.price, qty:state.cart[id], emoji:m.emoji }; });
+        const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0); const tax = Math.round(subtotal*0.05);
+        const canRedeem = state.loyalty >= 100; const usedPoints = state._usePoints && canRedeem ? 100 : 0; const discount = usedPoints ? 50 : 0;
+        const total = subtotal + tax - discount; const earned = Math.floor(total/10);
+        const code = '#' + Date.now().toString(36).slice(-5).toUpperCase();
+        
+        const tableInput = document.getElementById('table-input');
+        const tableNo = tableInput ? tableInput.value.trim() : state.tableNo;
+        state.tableNo = tableNo;
 
-  function viewCustomerMenu() {
-    const list = state.cat==='all' ? MENU : MENU.filter(m=>m.cat===state.cat);
-    return (
-      '<section><h1 class="font-display text-2xl font-bold text-cream">Our Menu</h1><p class="mt-0.5 text-sm text-beige">Desi classics, freshly made.</p></section>' +
-      '<div class="mt-3 -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-2 no-scrollbar">' +
-        CATS.map(c => '<button type="button" data-cat="' + c.id + '" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ' + (state.cat===c.id ? 'border-saffron bg-saffron text-charcoal' : 'border-saffron/20 bg-espresso text-beige hover:text-cream') + '">' + c.label + '</button>').join('') +
-      '</div>' +
-      '<section class="mt-2 space-y-2">' + list.map(menuCardRow).join('') + '</section>'
-    );
-  }
+        const localOrder = { id: 'local_' + Date.now(), code, items, subtotal, tax, total, status: 'pending', placedAt: Date.now(), deviceId: DEVICE_ID, tableNo };
 
-  function menuCardRow(m) {
-    const qty = state.cart[m.id] || 0;
-    return (
-      '<article class="card-surface card-surface-hover flex gap-3 rounded-xl p-3">' +
-        '<div class="menu-thumb h-20 w-20 shrink-0 rounded-lg">' + m.emoji + '</div>' +
-        '<div class="min-w-0 flex-1">' +
-          '<div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-tight text-cream">' + m.name + '</h3>' + (m.veg ? '<span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-sm border border-emerald-400 p-[1px]"><span class="block h-full w-full rounded-sm bg-emerald-400"></span></span>' : '') + '</div>' +
-          '<p class="mt-0.5 line-clamp-2 text-[11px] text-beige">' + m.desc + '</p>' +
-          '<div class="mt-2 flex items-center justify-between"><span class="text-sm font-bold text-saffron">' + money(m.price) + '</span>' +
-            (qty ?
-              '<div class="flex items-center gap-1.5"><button type="button" data-dec="' + m.id + '" class="flex h-7 w-7 items-center justify-center rounded-lg bg-ember text-saffron"><i data-lucide="minus" class="h-3 w-3"></i></button><span class="w-5 text-center text-sm font-semibold text-cream">' + qty + '</span><button type="button" data-add="' + m.id + '" class="flex h-7 w-7 items-center justify-center rounded-lg bg-saffron text-charcoal"><i data-lucide="plus" class="h-3 w-3"></i></button></div>'
-              :
-              '<button type="button" data-add="' + m.id + '" class="btn-primary flex items-center gap-1 px-2.5 py-1.5 text-xs"><i data-lucide="plus" class="h-3.5 w-3.5"></i> Add</button>'
-            ) +
-          '</div>' +
-        '</div>' +
-      '</article>'
-    );
-  }
+        checkoutInFlight = true;
+        const btn = document.querySelector('[data-checkout]');
+        if (btn) { btn.disabled = true; btn.textContent = 'Placing order…'; }
 
-  function viewCustomerTrack() {
-    if (!state.orders.length) {
-      return (
-        '<section class="card-surface rounded-2xl p-6 text-center">' +
-          '<div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ember text-beige"><i data-lucide="clock" class="h-7 w-7"></i></div>' +
-          '<p class="mt-3 font-semibold text-cream">No orders yet</p>' +
-          '<p class="mt-1 text-sm text-beige">Your active and past orders will appear here.</p>' +
-          '<button type="button" data-go-menu class="btn-primary mt-4 px-5 py-2.5 text-sm">Browse Menu</button>' +
-        '</section>'
-      );
-    }
-    const latest = state.orders[0];
-    const rest = state.orders.slice(1);
-    return (
-      '<section class="card-surface rounded-2xl p-4">' +
-        '<div class="flex items-center justify-between"><div><div class="text-xs text-beige">Latest order ' + (latest.tableNo ? '· Table ' + latest.tableNo : '') + '</div><div class="font-display text-lg font-bold text-cream">' + latest.code + '</div></div><span class="rounded-full border px-2.5 py-1 text-[11px] font-semibold ' + STATUS_COLOR[latest.status] + '">' + STATUS_LABEL[latest.status] + '</span></div>' +
-        '<div class="mt-4 relative">' + timeline(latest) + '</div>' +
-        '<div class="mt-2 border-t border-saffron/10 pt-3 space-y-1.5">' +
-          latest.items.map(function(i){ return '<div class="flex items-center justify-between text-sm"><span class="text-beige">' + i.emoji + ' ' + i.name + ' × ' + i.qty + '</span><span class="text-cream">' + money(i.price*i.qty) + '</span></div>'; }).join('') +
-          '<div class="flex items-center justify-between pt-2 border-t border-saffron/10 text-base font-bold text-cream"><span>Total paid</span><span>' + money(latest.total) + '</span></div>' +
-        '</div>' +
-      '</section>' +
-      (rest.length ?
-        '<section class="mt-5"><h2 class="mb-2 font-display text-lg font-bold text-cream">Past orders</h2><div class="space-y-2">' +
-          rest.map(function(o){ return (
-            '<div class="card-surface rounded-xl p-3">' +
-              '<div class="flex items-center justify-between"><div class="text-sm font-semibold text-cream">' + o.code + '</div><span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ' + STATUS_COLOR[o.status] + '">' + STATUS_LABEL[o.status] + '</span></div>' +
-              '<div class="mt-1 text-xs text-beige">' + o.items.map(function(i){return i.name;}).join(', ') + '</div>' +
-              '<div class="mt-1.5 flex items-center justify-between"><span class="text-xs text-beige">' + new Date(o.placedAt).toLocaleString() + '</span><span class="text-sm font-bold text-saffron">' + money(o.total) + '</span></div>' +
-              '<button type="button" data-reorder="' + o.id + '" class="btn-secondary mt-2 w-full py-1.5 text-xs">Reorder</button>' +
-            '</div>'
-          ); }).join('') +
-        '</div></section>' : '')
-    );
-  }
+        try {
+          if (supabase) {
+            const { data, error } = await supabase.from('orders').insert(orderToRow(localOrder)).select().single();
+            if (error) { console.error(error); toast('Saved locally.', 'warn'); }
+            else if (data) { localOrder.id = data.id; localOrder.placedAt = new Date(data.placed_at).getTime(); }
+          } else { toast('Local mode.', 'warn'); }
 
-  function timeline(order) {
-    const idx = STATUS_FLOW.indexOf(order.status);
-    return STATUS_FLOW.slice(0,3).map(function(st, i){
-      const done = i < idx;
-      const current = i === idx;
-      return (
-        '<div class="timeline-step ' + (done?'done':'') + ' ' + (current?'current':'') + '">' +
-          (i<2 ? '<div class="timeline-line"></div>' : '') +
-          '<div class="bullet">' + (done?'✓':current?'●':'') + '</div>' +
-          '<div class="text-sm font-semibold ' + (current?'text-saffron':'text-cream') + '">' + STATUS_LABEL[st] + '</div>' +
-        '</div>'
-      );
-    }).join('');
-  }
+          if (usedPoints) state.loyalty -= usedPoints;
+          state.loyalty += earned; state._usePoints = false;
+          state.orders.unshift(localOrder); state.cart = {};
+          saveState(); refreshCartUI(); window.CLShell.closeDrawer();
+          toast('Order ' + code + ' placed!', 'success'); setCustomerView('track');
+        } catch (err) {
+          console.error(err); toast('Order failed.', 'error');
+        } finally {
+          checkoutInFlight = false; if (btn) btn.disabled = false;
+        }
+      }
 
-  function viewCustomerLoyalty() {
-    const pts = state.loyalty;
-    const worth = Math.floor(pts/2);
-    return (
-      '<section class="rounded-2xl border border-saffron/25 bg-gradient-to-br from-saffron/20 via-marigold/10 to-transparent p-5">' +
-        '<div class="flex items-center justify-between"><div><div class="text-xs font-medium text-saffron">Chikka Rewards</div><div class="mt-1 font-display text-4xl font-bold text-cream">' + pts + '<span class="text-base font-medium text-beige"> pts</span></div><div class="mt-1 text-sm text-beige">≈ ' + money(worth) + ' off your next order</div></div><div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-saffron/20 text-saffron"><i data-lucide="award" class="h-8 w-8"></i></div></div>' +
-      '</section>' +
-      '<section class="mt-4 card-surface rounded-xl p-4"><div class="text-sm font-semibold text-cream">How it works</div><ul class="mt-2 space-y-1.5 text-sm text-beige">' +
-        '<li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-saffron"></i> Earn 1 point for every ₹10 spent.</li>' +
-        '<li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-saffron"></i> Redeem 100 points for ₹50 off at checkout.</li>' +
-        '<li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-saffron"></i> Points are stored per device.</li>' +
-      '</ul></section>'
-    );
-  }
+      async function advanceOrder(orderId) {
+        const order = state.orders.find(o => String(o.id) === String(orderId)); if (!order) return;
+        const idx = STATUS_FLOW.indexOf(order.status); if (idx < 0 || idx >= STATUS_FLOW.length - 1) return;
+        const newStatus = STATUS_FLOW[idx + 1]; const prevStatus = order.status;
 
-  /* ============================================================
-     VIEW — KITCHEN
-     ============================================================ */
-  function renderKitchen() {
-    const root = document.getElementById('app-root');
-    const active = state.orders.filter(o => o.status !== 'completed');
-    const groups = {
-      pending: active.filter(o=>o.status==='pending'),
-      preparing: active.filter(o=>o.status==='preparing'),
-      ready: active.filter(o=>o.status==='ready'),
-    };
-    const nextLabel = { pending:'Start', preparing:'Ready', ready:'Complete' };
+        order.status = newStatus; saveState();
+        if (state.view === 'kitchen') renderKitchen(); else if (state.view === 'admin') renderAdmin();
 
-    const col = function(title, color, list) {
-      return (
-        '<div class="card-surface rounded-xl p-3">' +
-          '<div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="h-2 w-2 rounded-full ' + color + '"></span><span class="text-sm font-semibold text-cream">' + title + '</span></div><span class="rounded-full bg-ember px-2 py-0.5 text-[11px] font-semibold text-beige">' + list.length + '</span></div>' +
-          '<div class="mt-2 space-y-2">' +
-            (list.length ? list.map(function(o){ return orderCardKitchen(o, nextLabel); }).join('') : '<div class="rounded-lg bg-charcoal/60 px-3 py-4 text-center text-xs text-beige">No orders here</div>') +
-          '</div>' +
-        '</div>'
-      );
-    };
-
-    root.innerHTML =
-      '<section><h1 class="font-display text-2xl font-bold text-cream">Kitchen</h1><p class="mt-0.5 text-sm text-beige">' + (supabase ? 'Live order queue · syncs across all devices' : 'Local only — orders from this device') + '</p></section>' +
-      '<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">' +
-        col('New', 'bg-amber-400', groups.pending) +
-        col('Preparing', 'bg-blue-400', groups.preparing) +
-        col('Ready', 'bg-emerald-400', groups.ready) +
-      '</div>' +
-      (!active.length ?
-        '<div class="mt-6 card-surface rounded-xl p-8 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ember text-beige"><i data-lucide="chef-hat" class="h-6 w-6"></i></div><p class="mt-3 font-semibold text-cream">All caught up</p><p class="mt-1 text-sm text-beige">New customer orders will appear here in real time.</p></div>'
-        : '');
-
-    if (window.lucide) lucide.createIcons();
-    refreshCartUI();
-  }
-
-  function orderCardKitchen(o, nextLabel) {
-    return (
-      '<div class="rounded-lg border border-saffron/15 bg-charcoal p-2.5">' +
-        '<div class="flex items-center justify-between"><span class="text-sm font-bold text-saffron">' + o.code + '</span><span class="text-[11px] text-beige">' + new Date(o.placedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '</span></div>' +
-        (o.tableNo ? '<div class="mt-1 inline-block rounded bg-saffron px-1.5 py-0.5 text-[10px] font-bold text-charcoal">TABLE: ' + o.tableNo + '</div>' : '') +
-        '<ul class="mt-1.5 space-y-0.5">' + o.items.map(function(i){ return '<li class="flex justify-between text-xs text-cream"><span>' + i.name + '</span><span class="font-semibold">×' + i.qty + '</span></li>'; }).join('') + '</ul>' +
-        '<div class="mt-2 flex gap-1.5">' +
-          '<button type="button" data-print-kot="' + o.id + '" class="btn-secondary flex-1 py-1.5 text-xs flex items-center justify-center gap-1"><i data-lucide="printer" class="h-3 w-3"></i> Ticket</button>' +
-          '<button type="button" data-advance-order="' + o.id + '" class="btn-primary flex-[2] py-1.5 text-xs">' + nextLabel[o.status] + ' →</button>' +
-        '</div>' +
-      '</div>'
-    );
-  }
-
-  /* ============================================================
-     VIEW — ADMIN
-     ============================================================ */
-  let chartInstance = null;
-
-  function renderAdmin() {
-    const root = document.getElementById('app-root');
-    const totalRevenue = state.orders.reduce((s,o)=>s+o.total,0);
-    const activeOrders = state.orders.filter(o=>o.status!=='completed').length;
-    const itemCount = state.orders.reduce((s,o)=>s+o.items.reduce((a,i)=>a+i.qty,0),0);
-
-    const now = new Date(); now.setHours(0,0,0,0);
-    const days = [];
-    for (let d=6; d>=0; d--) {
-      const day = new Date(now); day.setDate(now.getDate()-d);
-      const dayEnd = new Date(day); dayEnd.setDate(day.getDate()+1);
-      const rev = state.orders.filter(o => o.placedAt >= day.getTime() && o.placedAt < dayEnd.getTime()).reduce((s,o)=>s+o.total,0);
-      days.push({ label: day.toLocaleDateString([], {weekday:'short'}), value: rev });
-    }
-
-    root.innerHTML =
-      '<section><h1 class="font-display text-2xl font-bold text-cream">Admin</h1><p class="mt-0.5 text-sm text-beige">' + (supabase ? 'Synced across all devices' : 'Local mode — configure Supabase to sync') + '</p></section>' +
-      '<div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">' +
-        statCard('Revenue', money(totalRevenue), 'indian-rupee', 'text-emerald-300') +
-        statCard('Orders', state.orders.length, 'shopping-bag', 'text-saffron') +
-        statCard('Active', activeOrders, 'activity', 'text-amber-300') +
-        statCard('Items sold', itemCount, 'utensils', 'text-blue-300') +
-      '</div>' +
-      '<section class="mt-4 card-surface rounded-xl p-4"><div class="mb-2 flex items-center justify-between"><h2 class="text-sm font-semibold text-cream">Revenue · last 7 days</h2><span class="text-xs text-beige">' + money(days.reduce((s,d)=>s+d.value,0)) + ' total</span></div><div class="admin-chart"><canvas id="revChart"></canvas></div></section>' +
-      '<section class="mt-4 card-surface rounded-xl p-4"><div class="flex items-center justify-between"><div><h2 class="text-sm font-semibold text-cream">QR menu poster</h2><p class="mt-0.5 text-xs text-beige">Print & place on tables so guests can order.</p></div><button type="button" data-print-qr class="btn-secondary flex items-center gap-1.5 px-3 py-2 text-xs"><i data-lucide="printer" class="h-3.5 w-3.5"></i> Print</button></div><div class="mt-3 flex justify-center rounded-lg bg-charcoal p-4"><div id="qr-target" class="rounded-lg bg-white p-3"></div></div></section>' +
-      '<section class="mt-4 card-surface rounded-xl p-4"><div class="flex items-center justify-between"><h2 class="text-sm font-semibold text-cream">Recent orders</h2><button type="button" data-clear-orders class="text-xs text-rose-300 hover:text-rose-200">Clear local</button></div><div class="mt-2 space-y-1.5">' +
-        (state.orders.length ? state.orders.slice(0,6).map(function(o){ return (
-          '<div class="flex items-center justify-between rounded-lg bg-charcoal px-3 py-2 text-sm"><div><div class="font-semibold text-cream">' + o.code + (o.tableNo ? ' · T' + o.tableNo : '') + '</div><div class="text-[11px] text-beige">' + new Date(o.placedAt).toLocaleString() + '</div></div><div class="text-right"><div class="font-bold text-saffron">' + money(o.total) + '</div><span class="rounded-full border px-1.5 py-0.5 text-[10px] ' + STATUS_COLOR[o.status] + '">' + STATUS_LABEL[o.status] + '</span></div></div>'
-        ); }).join('') : '<p class="text-sm text-beige">No orders yet.</p>') +
-      '</div></section>';
-
-    if (window.lucide) lucide.createIcons();
-
-    const canvas = document.getElementById('revChart');
-    if (canvas && window.Chart) {
-      if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
-      chartInstance = new Chart(canvas, {
-        type: 'line',
-        data: {
-          labels: days.map(function(d){return d.label;}),
-          datasets: [{
-            data: days.map(function(d){return d.value;}),
-            borderColor: '#F6C66D',
-            backgroundColor: 'rgba(246,198,109,0.15)',
-            borderWidth: 2, tension: 0.35, fill: true,
-            pointBackgroundColor: '#F6C66D', pointRadius: 3, pointHoverRadius: 5,
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { color: 'rgba(246,198,109,0.08)' }, ticks: { color: '#CDBBA5', font: { size: 10 } } },
-            y: { grid: { color: 'rgba(246,198,109,0.08)' }, ticks: { color: '#CDBBA5', font: { size: 10 }, callback: function(v){ return '₹'+v; } } }
+        if (supabase && typeof order.id === 'number') {
+          const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', order.id);
+          if (error) {
+            console.error(error); order.status = prevStatus; saveState();
+            if (state.view === 'kitchen') renderKitchen(); else if (state.view === 'admin') renderAdmin();
+            toast('Could not sync status', 'error'); return;
           }
         }
-      });
-    }
-
-    const qrTarget = document.getElementById('qr-target');
-    if (qrTarget && window.qrcode) {
-      try {
-        const url = window.location.origin + window.location.pathname + '?menu=1';
-        const qr = qrcode(0, 'M');
-        qr.addData(url);
-        qr.make();
-        qrTarget.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 });
-      } catch (e) {
-        qrTarget.innerHTML = '<span class="text-xs text-charcoal">QR unavailable</span>';
+        toast('Order ' + order.code + ' → ' + STATUS_LABEL[newStatus], 'info');
       }
-    }
-  }
 
-  function statCard(label, value, icon, colorClass) {
-    return (
-      '<div class="card-surface rounded-xl p-3"><div class="flex items-center justify-between"><span class="text-[11px] font-medium text-beige">' + label + '</span><i data-lucide="' + icon + '" class="h-4 w-4 ' + colorClass + '"></i></div><div class="mt-1.5 text-lg font-bold text-cream">' + value + '</div></div>'
-    );
-  }
-
-  /* ============================================================
-     EVENT DELEGATION
-     ============================================================ */
-  document.addEventListener('click', function(e) {
-    const t = e.target.closest('[data-add],[data-dec],[data-cat],[data-checkout],[data-clear-cart],[data-advance-order],[data-reorder],[data-print-qr],[data-clear-orders],[data-go-menu],[data-go-track],[data-go-loyalty],[data-print-kot]');
-    if (!t) return;
-
-    if (t.dataset.add) { addToCart(t.dataset.add); if (document.getElementById('cart-drawer-backdrop').classList.contains('flex')) renderCartDrawer(); return; }
-    if (t.dataset.dec) { decFromCart(t.dataset.dec); return; }
-    if (t.dataset.cat) { state.cat = t.dataset.cat; saveState(); renderCustomer(); return; }
-    if (t.hasAttribute('data-checkout')) { checkout(); return; }
-    if (t.hasAttribute('data-clear-cart')) { state.cart = {}; state._usePoints = false; saveState(); refreshCartUI(); renderCartDrawer(); toast('Cart cleared','info'); return; }
-    if (t.dataset.advanceOrder) { advanceOrder(t.dataset.advanceOrder); return; }
-    if (t.dataset.printKot) { printKOT(t.dataset.printKot); return; }
-    
-    if (t.dataset.reorder) {
-      const id = t.dataset.reorder;
-      const o = state.orders.find(function(x){ return String(x.id) === String(id); });
-      if (o) {
-        o.items.forEach(function(i){ state.cart[i.id] = (state.cart[i.id]||0) + i.qty; });
-        state.tableNo = o.tableNo || '';
-        saveState(); refreshCartUI(); window.CLShell.openDrawer(); renderCartDrawer();
-        toast('Items added to cart','success');
+      function printKOT(orderId) {
+        const order = state.orders.find(o => String(o.id) === String(orderId)); if (!order) return;
+        let poster = document.getElementById('kot-print');
+        if (!poster) { poster = document.createElement('div'); poster.id = 'kot-print'; document.body.appendChild(poster); }
+        const itemsHtml = order.items.map(i => `<div style="font-size:24px; font-weight:bold; margin-bottom:8px;">${i.qty} x ${i.name}</div>`).join('');
+        poster.innerHTML = `
+          <div style="text-align:left; max-width:400px; margin:0 auto;">
+            <div style="font-size:32px; font-weight:bold; border-bottom:2px dashed #000; padding-bottom:8px; margin-bottom:16px;">KITCHEN ORDER</div>
+            <div style="font-size:20px; margin-bottom:8px;">Order: ${order.code}</div>
+            <div style="font-size:28px; font-weight:bold; margin-bottom:16px; background:#eee; padding:8px;">TABLE: ${order.tableNo || 'N/A'}</div>
+            <div style="border-bottom:2px dashed #000; padding-bottom:16px; margin-bottom:16px;">${itemsHtml}</div>
+            <div style="font-size:16px; color:#555;">${new Date(order.placedAt).toLocaleString()}</div>
+          </div>`;
+        window.print();
       }
-      return;
-    }
-    if (t.hasAttribute('data-print-qr')) {
-      let poster = document.getElementById('qr-poster-print');
-      if (!poster) { poster = document.createElement('div'); poster.id = 'qr-poster-print'; document.body.appendChild(poster); }
-      const qrHtml = (document.getElementById('qr-target') && document.getElementById('qr-target').innerHTML) || '';
-      poster.innerHTML = '<div class="text-center"><div style="font-family:Fraunces,Georgia,serif;font-size:2.25rem;font-weight:700;color:#F6C66D;margin-bottom:.5rem">CHIKKA LITTI</div><div style="color:#CDBBA5;margin-bottom:1.5rem">Scan to view menu & order</div><div style="display:inline-block;border-radius:1rem;background:#fff;padding:1rem">' + qrHtml + '</div><div style="margin-top:1.5rem;font-size:.875rem;color:#CDBBA5">Taste the Desi Tradition</div></div>';
-      window.print();
-      return;
-    }
-    if (t.hasAttribute('data-clear-orders')) {
-      if (confirm('Clear local order history? Server orders stay safe.')) {
-        state.orders = []; saveState(); renderAdmin(); toast('Local orders cleared','warn');
+
+      /* ============================================================
+         REALTIME SYNC
+         ============================================================ */
+      let realtimeChannel = null;
+      function subscribeToRealtime() {
+        if (!supabase || realtimeChannel) return;
+        setRealtimePill('connecting');
+
+        realtimeChannel = supabase.channel('orders-stream')
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => {
+            const row = payload.new;
+            if (row.device_id === DEVICE_ID) return;
+            if (state.orders.some(o => String(o.id) === String(row.id))) return;
+            
+            const order = rowToOrder(row); state.orders.unshift(order); saveState();
+            if (state.view === 'kitchen') renderKitchen(); else if (state.view === 'admin') renderAdmin(); else if (state.view === 'customer' && state.cview === 'track') renderCustomer();
+            updateKitchenBadge(); playDing();
+            toast('New order ' + order.code + ' received', 'info');
+          })
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
+            const row = payload.new;
+            const local = state.orders.find(o => String(o.id) === String(row.id)); if (!local) return;
+            local.status = row.status; saveState();
+            if (state.view === 'kitchen') renderKitchen(); else if (state.view === 'admin') renderAdmin(); else if (state.view === 'customer' && state.cview === 'track') renderCustomer();
+          })
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') setRealtimePill('connected');
+            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+              setRealtimePill('local'); realtimeChannel = null; setTimeout(subscribeToRealtime, 4000);
+            }
+          });
       }
-      return;
-    }
-    if (t.hasAttribute('data-go-menu')) { setCustomerView('menu'); return; }
-    if (t.hasAttribute('data-go-track')) { setCustomerView('track'); return; }
-    if (t.hasAttribute('data-go-loyalty')) { setCustomerView('loyalty'); return; }
-  });
 
-  document.addEventListener('change', function(e) {
-    if (e.target.matches('[data-redeem]')) {
-      state._usePoints = e.target.checked;
-      saveState();
-      renderCartDrawer();
-    }
-    if (e.target.id === 'table-input') {
-      state.tableNo = e.target.value.trim();
-      saveState();
-    }
-  });
+      async function loadOrdersFromServer() {
+        if (!supabase) { setRealtimePill('local'); return; }
+        try {
+          const { data, error } = await supabase.from('orders').select('*').order('placed_at', { ascending: false }).limit(100);
+          if (error) { console.error(error); setRealtimePill('local'); return; }
+          state.orders = data.map(rowToOrder); saveState();
+        } catch (err) { console.error(err); setRealtimePill('local'); }
+      }
 
-  document.addEventListener('input', function(e) {
-    if (e.target.id === 'table-input') {
-      state.tableNo = e.target.value.trim();
-      saveState();
-    }
-  });
+      /* ============================================================
+         VIEWS: CUSTOMER (Original UI)
+         ============================================================ */
+      function setCustomerView(view) {
+        state.cview = view; saveState();
+        document.querySelectorAll('.cnav-btn').forEach(b=>{
+          const on = b.dataset.cview === view;
+          b.classList.toggle('text-saffron', on); b.classList.toggle('text-beige', !on);
+          b.setAttribute('aria-current', on ? 'page' : 'false');
+        });
+        renderCustomer(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
 
-  /* ============================================================
-     SHELL WIRING
-     ============================================================ */
-  (function wireShell() {
-    const body = document.body;
-    const toggleBtn = document.getElementById('layout-mode-toggle');
-    const toggleLabel = document.getElementById('layout-mode-label');
+      function renderCustomer() {
+        const root = document.getElementById('app-root');
+        if (state.cview === 'home') root.innerHTML = viewCustomerHome();
+        else if (state.cview === 'menu') root.innerHTML = viewCustomerMenu();
+        else if (state.cview === 'track') root.innerHTML = viewCustomerTrack();
+        else if (state.cview === 'loyalty') root.innerHTML = viewCustomerLoyalty();
+        if (window.lucide) lucide.createIcons(); refreshCartUI();
+      }
 
-    function setLayoutMode(mode) {
-      const mobile = mode !== 'desktop';
-      body.classList.toggle('mobile-shell', mobile);
-      if (toggleLabel) toggleLabel.textContent = mobile ? 'Desktop' : 'Mobile';
-      if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(!mobile));
-      try { localStorage.setItem('cl_layout', mobile ? 'mobile' : 'desktop'); } catch (e) {}
-    }
-    if (window.matchMedia('(max-width: 639px)').matches) setLayoutMode('mobile');
-    else { let s = 'mobile'; try { s = localStorage.getItem('cl_layout') || 'mobile'; } catch(e){} setLayoutMode(s); }
-    if (toggleBtn) toggleBtn.addEventListener('click', function() {
-      setLayoutMode(body.classList.contains('mobile-shell') ? 'desktop' : 'mobile');
-    });
+      function viewCustomerHome() {
+        const featured = MENU.filter(m=>m.tag || m.cat==='signature').slice(0,4);
+        const active = state.orders.find(o => o.status !== 'completed');
+        return `
+          <section class="hero-grad overflow-hidden rounded-2xl border border-saffron/20">
+            <div class="grid grid-cols-1 sm:grid-cols-2 hero-grid">
+              <div class="order-2 sm:order-1 p-5 sm:p-8 hero-text-col">
+                <span class="inline-flex items-center gap-1 rounded-full border border-saffron/30 bg-charcoal/40 px-2.5 py-1 text-[11px] font-medium text-saffron"><i data-lucide="sparkles" class="h-3 w-3"></i> Authentic Bihari Kitchen</span>
+                <h1 class="mt-3 font-display text-3xl font-bold leading-tight text-cream sm:text-4xl hero-title">Taste the Desi <span class="text-saffron">Tradition</span></h1>
+                <p class="mt-2 max-w-md text-sm text-beige">Slow-roasted litti, smoky chokha and sweets — cooked the way our grandmothers did.</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <button type="button" data-go-menu class="btn-primary flex items-center gap-1.5 px-4 py-2.5 text-sm"><i data-lucide="book-open" class="h-4 w-4"></i> View Menu</button>
+                  <button type="button" data-go-track class="btn-secondary flex items-center gap-1.5 px-4 py-2.5 text-sm"><i data-lucide="clock" class="h-4 w-4"></i> Track Order</button>
+                </div>
+              </div>
+              <div class="order-1 sm:order-2 relative flex items-center justify-center p-6 hero-img-col" aria-hidden="true">
+                <div class="text-[110px] leading-none drop-shadow-lg sm:text-[140px]">🍲</div>
+              </div>
+            </div>
+          </section>
+          ${active ? `
+            <section class="mt-4">
+              <button type="button" data-go-track class="card-surface card-surface-hover w-full rounded-xl p-3 text-left flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-saffron/15 text-saffron pulse-order"><i data-lucide="chef-hat" class="h-5 w-5"></i></div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 text-xs text-beige">
+                    <span>Order ${active.code}</span>
+                    <span class="h-2 w-2 rounded-full ${active.status==='ready'?'bg-emerald-400':active.status==='preparing'?'bg-blue-400':'bg-amber-400'}"></span>
+                    <span>${STATUS_LABEL[active.status]}</span>
+                  </div>
+                  <div class="mt-0.5 text-sm font-semibold text-cream">${active.tableNo ? 'Table ' + active.tableNo + ' · ' : ''} Tap to track live status</div>
+                </div>
+                <i data-lucide="chevron-right" class="h-4 w-4 text-beige"></i>
+              </button>
+            </section>` : ''}
+          <section class="mt-5">
+            <div class="mb-2 flex items-center justify-between"><h2 class="font-display text-lg font-bold text-cream">Featured</h2><button type="button" data-go-menu class="text-xs font-medium text-saffron">See all</button></div>
+            <div class="menu-scroll -mx-3 flex gap-3 overflow-x-auto px-3 pb-2 no-scrollbar">${featured.map(menuCardWide).join('')}</div>
+          </section>
+          <section class="mt-5 grid grid-cols-2 gap-3">
+            <button type="button" data-go-loyalty class="card-surface card-surface-hover rounded-xl p-4 text-left"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-saffron/15 text-saffron"><i data-lucide="award" class="h-5 w-5"></i></div><div class="mt-2 text-sm font-semibold text-cream">Rewards</div><div class="text-xs text-beige">${state.loyalty} pts</div></button>
+            <button type="button" data-go-track class="card-surface card-surface-hover rounded-xl p-4 text-left"><div class="flex h-9 w-9 items-center justify-center rounded-lg bg-saffron/15 text-saffron"><i data-lucide="clock" class="h-5 w-5"></i></div><div class="mt-2 text-sm font-semibold text-cream">Orders</div><div class="text-xs text-beige">${state.orders.length} total</div></button>
+          </section>`;
+      }
 
-    const tabs = document.querySelectorAll('.interface-tab');
-    const ACTIVE = ['bg-saffron','text-charcoal','shadow'];
-    const INACTIVE = ['text-beige'];
-    function paintTab(tab, active) {
-      ACTIVE.forEach(function(c){ tab.classList.toggle(c, active); });
-      INACTIVE.forEach(function(c){ tab.classList.toggle(c, !active); });
-      tab.setAttribute('aria-selected', String(active));
-    }
-    tabs.forEach(function(tab) {
-      tab.addEventListener('click', function() {
-        tabs.forEach(function(t){ paintTab(t, false); });
-        paintTab(tab, true);
-        window.dispatchEvent(new CustomEvent('interface-change', { detail: { interface: tab.dataset.interface } }));
+      function menuCardWide(m) {
+        return `
+          <article class="card-surface card-surface-hover w-[220px] shrink-0 overflow-hidden rounded-xl">
+            <div class="menu-thumb h-28 w-full">${m.emoji}</div>
+            <div class="p-3">
+              <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-tight text-cream">${m.name}</h3>${m.veg ? '<span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-sm border border-emerald-400 p-[1px]"><span class="block h-full w-full rounded-sm bg-emerald-400"></span></span>' : ''}</div>
+              <p class="mt-0.5 line-clamp-2 text-[11px] text-beige">${m.desc}</p>
+              <div class="mt-2 flex items-center justify-between"><span class="text-sm font-bold text-saffron">${money(m.price)}</span><button type="button" data-add="${m.id}" class="btn-primary flex items-center gap-1 px-2.5 py-1.5 text-xs"><i data-lucide="plus" class="h-3.5 w-3.5"></i> Add</button></div>
+            </div>
+          </article>`;
+      }
+
+      function viewCustomerMenu() {
+        const list = state.cat==='all' ? MENU : MENU.filter(m=>m.cat===state.cat);
+        return `
+          <section><h1 class="font-display text-2xl font-bold text-cream">Our Menu</h1><p class="mt-0.5 text-sm text-beige">Desi classics, freshly made.</p></section>
+          <div class="mt-3 -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-2 no-scrollbar">
+            ${CATS.map(c => `<button type="button" data-cat="${c.id}" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${state.cat===c.id ? 'border-saffron bg-saffron text-charcoal' : 'border-saffron/20 bg-espresso text-beige hover:text-cream'}">${c.label}</button>`).join('')}
+          </div>
+          <section class="mt-2 space-y-2 mobile-only-grid">${list.map(menuCardRow).join('')}</section>`;
+      }
+
+      function menuCardRow(m) {
+        const qty = state.cart[m.id] || 0;
+        return `
+          <article class="card-surface card-surface-hover flex gap-3 rounded-xl p-3">
+            <div class="menu-thumb h-20 w-20 shrink-0 rounded-lg">${m.emoji}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-tight text-cream">${m.name}</h3>${m.veg ? '<span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-sm border border-emerald-400 p-[1px]"><span class="block h-full w-full rounded-sm bg-emerald-400"></span></span>' : ''}</div>
+              <p class="mt-0.5 line-clamp-2 text-[11px] text-beige">${m.desc}</p>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-sm font-bold text-saffron">${money(m.price)}</span>
+                ${qty ? `
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-dec="${m.id}" class="flex h-7 w-7 items-center justify-center rounded-lg bg-ember text-saffron"><i data-lucide="minus" class="h-3 w-3"></i></button>
+                    <span class="w-5 text-center text-sm font-semibold text-cream">${qty}</span>
+                    <button type="button" data-add="${m.id}" class="flex h-7 w-7 items-center justify-center rounded-lg bg-saffron text-charcoal"><i data-lucide="plus" class="h-3 w-3"></i></button>
+                  </div>` : `
+                  <button type="button" data-add="${m.id}" class="btn-primary flex items-center gap-1 px-2.5 py-1.5 text-xs"><i data-lucide="plus" class="h-3.5 w-3.5"></i> Add</button>`}
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function viewCustomerTrack() {
+        if (!state.orders.length) {
+          return `<section class="card-surface rounded-2xl p-6 text-center"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ember text-beige"><i data-lucide="clock" class="h-7 w-7"></i></div><p class="mt-3 font-semibold text-cream">No orders yet</p><p class="mt-1 text-sm text-beige">Your active and past orders will appear here.</p><button type="button" data-go-menu class="btn-primary mt-4 px-5 py-2.5 text-sm">Browse Menu</button></section>`;
+        }
+        const latest = state.orders[0]; const rest = state.orders.slice(1);
+        return `
+          <section class="card-surface rounded-2xl p-4">
+            <div class="flex items-center justify-between"><div><div class="text-xs text-beige">Latest order ${latest.tableNo ? '· Table ' + latest.tableNo : ''}</div><div class="font-display text-lg font-bold text-cream">${latest.code}</div></div><span class="rounded-full border px-2.5 py-1 text-[11px] font-semibold ${STATUS_COLOR[latest.status]}">${STATUS_LABEL[latest.status]}</span></div>
+            <div class="mt-4 relative">${timeline(latest)}</div>
+            <div class="mt-2 border-t border-saffron/10 pt-3 space-y-1.5">
+              ${latest.items.map(i => `<div class="flex items-center justify-between text-sm"><span class="text-beige">${i.emoji} ${i.name} × ${i.qty}</span><span class="text-cream">${money(i.price*i.qty)}</span></div>`).join('')}
+              <div class="flex items-center justify-between pt-2 border-t border-saffron/10 text-base font-bold text-cream"><span>Total paid</span><span>${money(latest.total)}</span></div>
+            </div>
+          </section>
+          ${rest.length ? `
+            <section class="mt-5"><h2 class="mb-2 font-display text-lg font-bold text-cream">Past orders</h2><div class="space-y-2">
+              ${rest.map(o => `<div class="card-surface rounded-xl p-3"><div class="flex items-center justify-between"><div class="text-sm font-semibold text-cream">${o.code}</div><span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_COLOR[o.status]}">${STATUS_LABEL[o.status]}</span></div><div class="mt-1 text-xs text-beige">${o.items.map(i=>i.name).join(', ')}</div><div class="mt-1.5 flex items-center justify-between"><span class="text-xs text-beige">${new Date(o.placedAt).toLocaleString()}</span><span class="text-sm font-bold text-saffron">${money(o.total)}</span></div><button type="button" data-reorder="${o.id}" class="btn-secondary mt-2 w-full py-1.5 text-xs">Reorder</button></div>`).join('')}
+            </div></section>` : ''}`;
+      }
+
+      function timeline(order) {
+        const idx = STATUS_FLOW.indexOf(order.status);
+        return STATUS_FLOW.slice(0,3).map((st, i) => {
+          const done = i < idx; const current = i === idx;
+          return `<div class="timeline-step ${done?'done':''} ${current?'current':''}">${i<2 ? '<div class="timeline-line"></div>' : ''}<div class="bullet">${done?'✓':current?'●':''}</div><div class="text-sm font-semibold ${current?'text-saffron':'text-cream'}">${STATUS_LABEL[st]}</div></div>`;
+        }).join('');
+      }
+
+      function viewCustomerLoyalty() {
+        const pts = state.loyalty; const worth = Math.floor(pts/2);
+        return `
+          <section class="rounded-2xl border border-saffron/25 bg-gradient-to-br from-saffron/20 via-marigold/10 to-transparent p-5">
+            <div class="flex items-center justify-between"><div><div class="text-xs font-medium text-saffron">Chikka Rewards</div><div class="mt-1 font-display text-4xl font-bold text-cream">${pts}<span class="text-base font-medium text-beige"> pts</span></div><div class="mt-1 text-sm text-beige">≈ ${money(worth)} off your next order</div></div><div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-saffron/20 text-saffron"><i data-lucide="award" class="h-8 w-8"></i></div></div>
+          </section>
+          <section class="mt-4 card-surface rounded-xl p-4"><div class="text-sm font-semibold text-cream">How it works</div><ul class="mt-2 space-y-1.5 text-sm text-beige"><li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-saffron"></i> Earn 1 point for every ₹10 spent.</li><li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-saffron"></i> Redeem 100 points for ₹50 off at checkout.</li><li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-saffron"></i> Points are stored per device.</li></ul></section>`;
+      }
+
+      /* ============================================================
+         VIEWS: KITCHEN (Original UI)
+         ============================================================ */
+      function renderKitchen() {
+        const root = document.getElementById('app-root');
+        const active = state.orders.filter(o => o.status !== 'completed');
+        const groups = { pending: active.filter(o=>o.status==='pending'), preparing: active.filter(o=>o.status==='preparing'), ready: active.filter(o=>o.status==='ready') };
+        const nextLabel = { pending:'Start', preparing:'Ready', ready:'Complete' };
+
+        const col = (title, color, list) => `
+          <div class="card-surface rounded-xl p-3">
+            <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="h-2 w-2 rounded-full ${color}"></span><span class="text-sm font-semibold text-cream">${title}</span></div><span class="rounded-full bg-ember px-2 py-0.5 text-[11px] font-semibold text-beige">${list.length}</span></div>
+            <div class="mt-2 space-y-2">
+              ${list.length ? list.map(o => orderCardKitchen(o, nextLabel)).join('') : '<div class="rounded-lg bg-charcoal/60 px-3 py-4 text-center text-xs text-beige">No orders here</div>'}
+            </div>
+          </div>`;
+
+        root.innerHTML = `
+          <section><h1 class="font-display text-2xl font-bold text-cream">Kitchen</h1><p class="mt-0.5 text-sm text-beige">${supabase ? 'Live order queue · syncs across all devices' : 'Local only — orders from this device'}</p></section>
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 mobile-only-grid">
+            ${col('New', 'bg-amber-400', groups.pending)}
+            ${col('Preparing', 'bg-blue-400', groups.preparing)}
+            ${col('Ready', 'bg-emerald-400', groups.ready)}
+          </div>
+          ${!active.length ? `<div class="mt-6 card-surface rounded-xl p-8 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ember text-beige"><i data-lucide="chef-hat" class="h-6 w-6"></i></div><p class="mt-3 font-semibold text-cream">All caught up</p><p class="mt-1 text-sm text-beige">New customer orders will appear here in real time.</p></div>` : ''}`;
+        if (window.lucide) lucide.createIcons(); refreshCartUI();
+      }
+
+      function orderCardKitchen(o, nextLabel) {
+        return `
+          <div class="rounded-lg border border-saffron/15 bg-charcoal p-2.5">
+            <div class="flex items-center justify-between"><span class="text-sm font-bold text-saffron">${o.code}</span><span class="text-[11px] text-beige">${new Date(o.placedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span></div>
+            ${o.tableNo ? `<div class="mt-1 inline-block rounded bg-saffron px-1.5 py-0.5 text-[10px] font-bold text-charcoal">TABLE: ${o.tableNo}</div>` : ''}
+            <ul class="mt-1.5 space-y-0.5">${o.items.map(i => `<li class="flex justify-between text-xs text-cream"><span>${i.name}</span><span class="font-semibold">×${i.qty}</span></li>`).join('')}</ul>
+            <div class="mt-2 flex gap-1.5">
+              <button type="button" data-print-kot="${o.id}" class="btn-secondary flex-1 py-1.5 text-xs flex items-center justify-center gap-1"><i data-lucide="printer" class="h-3 w-3"></i> Ticket</button>
+              <button type="button" data-advance-order="${o.id}" class="btn-primary flex-[2] py-1.5 text-xs">${nextLabel[o.status]} →</button>
+            </div>
+          </div>`;
+      }
+
+      /* ============================================================
+         VIEWS: ADMIN (Original UI)
+         ============================================================ */
+      let chartInstance = null;
+      function renderAdmin() {
+        const root = document.getElementById('app-root');
+        const totalRevenue = state.orders.reduce((s,o)=>s+o.total,0);
+        const activeOrders = state.orders.filter(o=>o.status!=='completed').length;
+        const itemCount = state.orders.reduce((s,o)=>s+o.items.reduce((a,i)=>a+i.qty,0),0);
+
+        const now = new Date(); now.setHours(0,0,0,0);
+        const days = [];
+        for (let d=6; d>=0; d--) {
+          const day = new Date(now); day.setDate(now.getDate()-d);
+          const dayEnd = new Date(day); dayEnd.setDate(day.getDate()+1);
+          const rev = state.orders.filter(o => o.placedAt >= day.getTime() && o.placedAt < dayEnd.getTime()).reduce((s,o)=>s+o.total,0);
+          days.push({ label: day.toLocaleDateString([], {weekday:'short'}), value: rev });
+        }
+
+        root.innerHTML = `
+          <section><h1 class="font-display text-2xl font-bold text-cream">Admin</h1><p class="mt-0.5 text-sm text-beige">${supabase ? 'Synced across all devices' : 'Local mode — configure Supabase to sync'}</p></section>
+          <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 mobile-2col">
+            ${statCard('Revenue', money(totalRevenue), 'indian-rupee', 'text-emerald-300')}
+            ${statCard('Orders', state.orders.length, 'shopping-bag', 'text-saffron')}
+            ${statCard('Active', activeOrders, 'activity', 'text-amber-300')}
+            ${statCard('Items sold', itemCount, 'utensils', 'text-blue-300')}
+          </div>
+          <section class="mt-4 card-surface rounded-xl p-4"><div class="mb-2 flex items-center justify-between"><h2 class="text-sm font-semibold text-cream">Revenue · last 7 days</h2><span class="text-xs text-beige">${money(days.reduce((s,d)=>s+d.value,0))} total</span></div><div class="admin-chart"><canvas id="revChart"></canvas></div></section>
+          <section class="mt-4 card-surface rounded-xl p-4"><div class="flex items-center justify-between"><div><h2 class="text-sm font-semibold text-cream">QR menu poster</h2><p class="mt-0.5 text-xs text-beige">Print & place on tables so guests can order.</p></div><button type="button" data-print-qr class="btn-secondary flex items-center gap-1.5 px-3 py-2 text-xs"><i data-lucide="printer" class="h-3.5 w-3.5"></i> Print</button></div><div class="mt-3 flex justify-center rounded-lg bg-charcoal p-4"><div id="qr-target" class="rounded-lg bg-white p-3"></div></div></section>
+          <section class="mt-4 card-surface rounded-xl p-4"><div class="flex items-center justify-between"><h2 class="text-sm font-semibold text-cream">Recent orders</h2><button type="button" data-clear-orders class="text-xs text-rose-300 hover:text-rose-200">Clear local</button></div><div class="mt-2 space-y-1.5">
+            ${state.orders.length ? state.orders.slice(0,6).map(o => `<div class="flex items-center justify-between rounded-lg bg-charcoal px-3 py-2 text-sm"><div><div class="font-semibold text-cream">${o.code}${o.tableNo ? ' · T' + o.tableNo : ''}</div><div class="text-[11px] text-beige">${new Date(o.placedAt).toLocaleString()}</div></div><div class="text-right"><div class="font-bold text-saffron">${money(o.total)}</div><span class="rounded-full border px-1.5 py-0.5 text-[10px] ${STATUS_COLOR[o.status]}">${STATUS_LABEL[o.status]}</span></div></div>`).join('') : '<p class="text-sm text-beige">No orders yet.</p>'}
+          </div></section>`;
+        if (window.lucide) lucide.createIcons();
+
+        const canvas = document.getElementById('revChart');
+        if (canvas && window.Chart) {
+          if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+          chartInstance = new Chart(canvas, {
+            type: 'line', data: { labels: days.map(d=>d.label), datasets: [{ data: days.map(d=>d.value), borderColor: '#F6C66D', backgroundColor: 'rgba(246,198,109,0.15)', borderWidth: 2, tension: 0.35, fill: true, pointBackgroundColor: '#F6C66D', pointRadius: 3, pointHoverRadius: 5 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(246,198,109,0.08)' }, ticks: { color: '#CDBBA5', font: { size: 10 } } }, y: { grid: { color: 'rgba(246,198,109,0.08)' }, ticks: { color: '#CDBBA5', font: { size: 10 }, callback: v => '₹'+v } } } }
+          });
+        }
+
+        const qrTarget = document.getElementById('qr-target');
+        if (qrTarget && window.qrcode) {
+          try {
+            const url = window.location.origin + window.location.pathname + '?menu=1';
+            const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); qrTarget.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 });
+          } catch (e) { qrTarget.innerHTML = '<span class="text-xs text-charcoal">QR unavailable</span>'; }
+        }
+      }
+
+      function statCard(label, value, icon, colorClass) {
+        return `<div class="card-surface rounded-xl p-3"><div class="flex items-center justify-between"><span class="text-[11px] font-medium text-beige">${label}</span><i data-lucide="${icon}" class="h-4 w-4 ${colorClass}"></i></div><div class="mt-1.5 text-lg font-bold text-cream">${value}</div></div>`;
+      }
+
+      /* ============================================================
+         EVENT LISTENERS
+         ============================================================ */
+      document.addEventListener('click', function(e) {
+        const t = e.target.closest('[data-add],[data-dec],[data-cat],[data-checkout],[data-clear-cart],[data-advance-order],[data-reorder],[data-print-qr],[data-clear-orders],[data-go-menu],[data-go-track],[data-go-loyalty],[data-print-kot]');
+        if (!t) return;
+
+        if (t.dataset.add) { addToCart(t.dataset.add); if (document.getElementById('cart-drawer-backdrop').classList.contains('flex')) renderCartDrawer(); return; }
+        if (t.dataset.dec) { decFromCart(t.dataset.dec); return; }
+        if (t.dataset.cat) { state.cat = t.dataset.cat; saveState(); renderCustomer(); return; }
+        if (t.hasAttribute('data-checkout')) { checkout(); return; }
+        if (t.hasAttribute('data-clear-cart')) { state.cart = {}; state._usePoints = false; saveState(); refreshCartUI(); renderCartDrawer(); toast('Cart cleared','info'); return; }
+        if (t.dataset.advanceOrder) { advanceOrder(t.dataset.advanceOrder); return; }
+        if (t.dataset.printKot) { printKOT(t.dataset.printKot); return; }
+        
+        if (t.dataset.reorder) {
+          const o = state.orders.find(x => String(x.id) === String(t.dataset.reorder));
+          if (o) {
+            o.items.forEach(i => { state.cart[i.id] = (state.cart[i.id]||0) + i.qty; });
+            state.tableNo = o.tableNo || ''; saveState(); refreshCartUI();
+            window.CLShell.openDrawer(); renderCartDrawer(); toast('Items added to cart','success');
+          }
+          return;
+        }
+        if (t.hasAttribute('data-print-qr')) {
+          let poster = document.getElementById('qr-poster-print');
+          if (!poster) { poster = document.createElement('div'); poster.id = 'qr-poster-print'; document.body.appendChild(poster); }
+          const qrHtml = (document.getElementById('qr-target') && document.getElementById('qr-target').innerHTML) || '';
+          poster.innerHTML = `<div class="text-center"><div style="font-family:Fraunces,Georgia,serif;font-size:2.25rem;font-weight:700;color:#F6C66D;margin-bottom:.5rem">CHIKKA LITTI</div><div style="color:#CDBBA5;margin-bottom:1.5rem">Scan to view menu & order</div><div style="display:inline-block;border-radius:1rem;background:#fff;padding:1rem">${qrHtml}</div><div style="margin-top:1.5rem;font-size:.875rem;color:#CDBBA5">Taste the Desi Tradition</div></div>`;
+          window.print(); return;
+        }
+        if (t.hasAttribute('data-clear-orders')) {
+          if (confirm('Clear local order history? Server orders stay safe.')) { state.orders = []; saveState(); renderAdmin(); toast('Local orders cleared','warn'); } return;
+        }
+        if (t.hasAttribute('data-go-menu')) { setCustomerView('menu'); return; }
+        if (t.hasAttribute('data-go-track')) { setCustomerView('track'); return; }
+        if (t.hasAttribute('data-go-loyalty')) { setCustomerView('loyalty'); return; }
       });
-    });
-    tabs.forEach(function(t){ paintTab(t, t.dataset.interface === 'customer'); });
 
-    document.querySelectorAll('.cnav-btn').forEach(function(b) {
-      b.addEventListener('click', function() {
-        window.dispatchEvent(new CustomEvent('customer-view-change', { detail: { view: b.dataset.cview } }));
+      document.addEventListener('change', function(e) {
+        if (e.target.matches('[data-redeem]')) { state._usePoints = e.target.checked; saveState(); renderCartDrawer(); }
+        if (e.target.id === 'table-input') { state.tableNo = e.target.value.trim(); saveState(); }
       });
-    });
-
-    const drawer = document.getElementById('cart-drawer-backdrop');
-    const modal  = document.getElementById('modal-backdrop');
-
-    function syncScrollLock() {
-      const anyOpen = (drawer && !drawer.classList.contains('hidden')) || (modal && !modal.classList.contains('hidden'));
-      body.classList.toggle('no-scroll', !!anyOpen);
-    }
-    function openDrawer() { if (!drawer) return; drawer.classList.remove('hidden'); drawer.classList.add('flex'); renderCartDrawer(); syncScrollLock(); }
-    function closeDrawer() { if (!drawer) return; drawer.classList.add('hidden'); drawer.classList.remove('flex'); syncScrollLock(); }
-    function openModal() { if (!modal) return; modal.classList.remove('hidden'); modal.classList.add('flex'); syncScrollLock(); }
-    function closeModal() { if (!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex'); syncScrollLock(); }
-
-    [document.getElementById('top-cart-btn'), document.getElementById('floating-cart-open')].forEach(function(b) {
-      if (b) b.addEventListener('click', openDrawer);
-    });
-    const closeBtn = document.getElementById('close-cart-drawer');
-    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-    if (drawer) drawer.addEventListener('click', function(e){ if (e.target === drawer) closeDrawer(); });
-    if (modal) modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { closeDrawer(); closeModal(); } });
-
-    window.CLShell = { setLayoutMode:setLayoutMode, openDrawer:openDrawer, closeDrawer:closeDrawer, openModal:openModal, closeModal:closeModal, syncScrollLock:syncScrollLock };
-  })();
-
-  /* ============================================================
-     APP EVENTS
-     ============================================================ */
-  window.addEventListener('interface-change', function(e) {
-    state.view = e.detail.interface;
-    saveState();
-    refreshCartUI();
-    const fb = document.getElementById('floating-cart-bar');
-    if (fb) fb.classList.toggle('hidden', state.view !== 'customer' || cartCount() === 0);
-    if (state.view === 'customer') renderCustomer();
-    else if (state.view === 'kitchen') renderKitchen();
-    else if (state.view === 'admin') renderAdmin();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  window.addEventListener('customer-view-change', function(e) {
-    if (state.view !== 'customer') {
-      state.view = 'customer';
-      document.querySelectorAll('.interface-tab').forEach(function(t){
-        const on = t.dataset.interface === 'customer';
-        t.classList.toggle('bg-saffron', on);
-        t.classList.toggle('text-charcoal', on);
-        t.classList.toggle('shadow', on);
-        t.classList.toggle('text-beige', !on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.addEventListener('input', function(e) {
+        if (e.target.id === 'table-input') { state.tableNo = e.target.value.trim(); saveState(); }
       });
-    }
-    setCustomerView(e.detail.view);
-  });
 
-  const brandBtn = document.getElementById('brand-home-btn');
-  if (brandBtn) brandBtn.addEventListener('click', function() {
-    state.view = 'customer';
-    setCustomerView('home');
-  });
+      /* ============================================================
+         SHELL WIRING
+         ============================================================ */
+      (function wireShell() {
+        const body = document.body; const toggleBtn = document.getElementById('layout-mode-toggle'); const toggleLabel = document.getElementById('layout-mode-label');
+        function setLayoutMode(mode) {
+          const mobile = mode !== 'desktop';
+          body.classList.toggle('mobile-shell', mobile);
+          if (toggleLabel) toggleLabel.textContent = mobile ? 'Desktop' : 'Mobile';
+          if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(!mobile));
+          try { localStorage.setItem('cl_layout', mobile ? 'mobile' : 'desktop'); } catch (e) {}
+        }
+        if (window.matchMedia('(max-width: 639px)').matches) setLayoutMode('mobile');
+        else { let s = 'mobile'; try { s = localStorage.getItem('cl_layout') || 'mobile'; } catch(e){} setLayoutMode(s); }
+        if (toggleBtn) toggleBtn.addEventListener('click', () => setLayoutMode(body.classList.contains('mobile-shell') ? 'desktop' : 'mobile'));
 
-  /* ============================================================
-     INIT
-     ============================================================ */
-  async function init() {
-    if (new URLSearchParams(location.search).get('menu') === '1') state.cview = 'menu';
+        const tabs = document.querySelectorAll('.interface-tab'); const ACTIVE = ['bg-saffron','text-charcoal','shadow']; const INACTIVE = ['text-beige'];
+        function paintTab(tab, active) { ACTIVE.forEach(c => tab.classList.toggle(c, active)); INACTIVE.forEach(c => tab.classList.toggle(c, !active)); tab.setAttribute('aria-selected', String(active)); }
+        tabs.forEach(tab => { tab.addEventListener('click', () => { tabs.forEach(t => paintTab(t, false)); paintTab(tab, true); window.dispatchEvent(new CustomEvent('interface-change', { detail: { interface: tab.dataset.interface } })); }); });
+        tabs.forEach(t => paintTab(t, t.dataset.interface === 'customer'));
 
-    refreshCartUI();
+        document.querySelectorAll('.cnav-btn').forEach(b => { b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('customer-view-change', { detail: { view: b.dataset.cview } }))); });
 
-    if (SUPABASE_CONFIGURED && supabase) {
-      setRealtimePill('connecting');
-      await loadOrdersFromServer();
-      subscribeToRealtime();
-    } else {
-      setRealtimePill('local');
-      console.warn('[CHIKKA] Supabase not configured. Orders will stay on this device only.');
-    }
+        const drawer = document.getElementById('cart-drawer-backdrop'); const modal = document.getElementById('modal-backdrop');
+        function syncScrollLock() { const anyOpen = (drawer && !drawer.classList.contains('hidden')) || (modal && !modal.classList.contains('hidden')); body.classList.toggle('no-scroll', !!anyOpen); }
+        function openDrawer() { if (!drawer) return; drawer.classList.remove('hidden'); drawer.classList.add('flex'); renderCartDrawer(); syncScrollLock(); }
+        function closeDrawer() { if (!drawer) return; drawer.classList.add('hidden'); drawer.classList.remove('flex'); syncScrollLock(); }
+        function openModal() { if (!modal) return; modal.classList.remove('hidden'); modal.classList.add('flex'); syncScrollLock(); }
+        function closeModal() { if (!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex'); syncScrollLock(); }
 
-    renderCustomer();
-    updateKitchenBadge();
+        [document.getElementById('top-cart-btn'), document.getElementById('floating-cart-open')].forEach(b => { if (b) b.addEventListener('click', openDrawer); });
+        const closeBtn = document.getElementById('close-cart-drawer'); if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+        if (drawer) drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); });
+        if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeModal(); } });
 
-    if (!SUPABASE_CONFIGURED) {
-      toast('Local mode — configure Supabase for cross-device sync', 'warn');
-    }
-  }
+        window.CLShell = { setLayoutMode, openDrawer, closeDrawer, openModal, closeModal, syncScrollLock };
+      })();
 
-  init();
+      /* ============================================================
+         APP EVENTS
+         ============================================================ */
+      window.addEventListener('interface-change', function(e) {
+        state.view = e.detail.interface; saveState(); refreshCartUI();
+        const fb = document.getElementById('floating-cart-bar'); if (fb) fb.classList.toggle('hidden', state.view !== 'customer' || cartCount() === 0);
+        if (state.view === 'customer') renderCustomer(); else if (state.view === 'kitchen') renderKitchen(); else if (state.view === 'admin') renderAdmin();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
 
-  window.CL = { state: state, MENU: MENU, get supabase() { return supabase; } };
-})();
-</script>
+      window.addEventListener('customer-view-change', function(e) {
+        if (state.view !== 'customer') {
+          state.view = 'customer';
+          document.querySelectorAll('.interface-tab').forEach(t => {
+            const on = t.dataset.interface === 'customer';
+            t.classList.toggle('bg-saffron', on); t.classList.toggle('text-charcoal', on); t.classList.toggle('shadow', on); t.classList.toggle('text-beige', !on); t.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+        }
+        setCustomerView(e.detail.view);
+      });
+
+      const brandBtn = document.getElementById('brand-home-btn');
+      if (brandBtn) brandBtn.addEventListener('click', () => { state.view = 'customer'; setCustomerView('home'); });
+
+      /* ============================================================
+         INIT
+         ============================================================ */
+      async function init() {
+        if (new URLSearchParams(location.search).get('menu') === '1') state.cview = 'menu';
+        refreshCartUI();
+
+        if (SUPABASE_CONFIGURED && supabase) {
+          setRealtimePill('connecting'); await loadOrdersFromServer(); subscribeToRealtime();
+        } else {
+          setRealtimePill('local'); console.warn('[CHIKKA] Supabase not configured. Orders will stay on this device only.');
+        }
+
+        renderCustomer(); updateKitchenBadge();
+        if (!SUPABASE_CONFIGURED) toast('Local mode — configure Supabase for cross-device sync', 'warn');
+      }
+
+      init();
+      window.CL = { state, MENU, get supabase() { return supabase; } };
+    })();
+  </script>
 </body>
 </html>
