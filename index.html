@@ -11,6 +11,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -301,6 +302,109 @@
          2. DATABASE SCHEMA (Mirrors 12 Supabase PostgreSQL Tables)
          ========================================================================= */
       const STORAGE_KEY = 'chikka_litti_db_v1';
+      const CLOUD_CFG_KEY = 'chikka_litti_supabase_cfg_v1';
+
+      // =========================================================================
+      // GITHUB PAGES LIVE MULTI-PHONE SYNC CONFIG (Fill via Admin -> Settings -> Download index.html)
+      // =========================================================================
+      const BAKED_SUPABASE_URL = '';
+      const BAKED_SUPABASE_ANON_KEY = '';
+
+      const CLOUD_SETUP_SQL = `-- CHIKKA LITTI: secure order sync for a static GitHub Pages site
+-- Run this in Supabase Dashboard > SQL Editor.
+-- Customers may INSERT orders only. Only signed-in users listed in cl_staff
+-- may read and update orders. Never add a service_role key to the website.
+
+create table if not exists public.cl_staff (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('admin','kitchen')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.cl_orders (
+  id text primary key,
+  order_number text not null unique,
+  table_number text not null default 'Takeaway',
+  status text not null default 'Order Received'
+    check (status in ('Order Received','Accepted','Preparing','Ready for Collection','Completed','Cancelled')),
+  payload jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.cl_orders add column if not exists table_number text not null default 'Takeaway';
+drop policy if exists "Public QR orders access" on public.cl_orders;
+do $$ begin
+  if to_regclass('public.cl_store') is not null then
+    execute 'drop policy if exists "Public menu and store access" on public.cl_store';
+    execute 'revoke all on public.cl_store from anon, authenticated';
+  end if;
+end $$;
+
+alter table public.cl_staff enable row level security;
+alter table public.cl_orders enable row level security;
+revoke all on public.cl_staff, public.cl_orders from anon, authenticated;
+grant select on public.cl_staff to authenticated;
+grant insert on public.cl_orders to anon, authenticated;
+grant select, update on public.cl_orders to authenticated;
+
+drop policy if exists "staff can read own role" on public.cl_staff;
+create policy "staff can read own role" on public.cl_staff
+  for select to authenticated using (user_id = (select auth.uid()) and is_active);
+
+drop policy if exists "customers can submit orders" on public.cl_orders;
+create policy "customers can submit orders" on public.cl_orders
+  for insert to anon, authenticated
+  with check (status = 'Order Received' and length(id) between 8 and 80);
+
+drop policy if exists "staff can insert orders" on public.cl_orders;
+create policy "staff can insert orders" on public.cl_orders for insert to authenticated
+  with check (exists (select 1 from public.cl_staff s where s.user_id = (select auth.uid()) and s.is_active));
+
+drop policy if exists "staff can read orders" on public.cl_orders;
+create policy "staff can read orders" on public.cl_orders
+  for select to authenticated using (
+    exists (select 1 from public.cl_staff s where s.user_id = (select auth.uid()) and s.is_active)
+  );
+
+drop policy if exists "staff can update orders" on public.cl_orders;
+create policy "staff can update orders" on public.cl_orders
+  for update to authenticated using (
+    exists (select 1 from public.cl_staff s where s.user_id = (select auth.uid()) and s.is_active)
+  ) with check (
+    exists (select 1 from public.cl_staff s where s.user_id = (select auth.uid()) and s.is_active)
+  );
+
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='cl_orders') then
+    alter publication supabase_realtime add table public.cl_orders;
+  end if;
+end $$;`;
+
+      function loadCloudCfg() {
+        if (BAKED_SUPABASE_URL && BAKED_SUPABASE_ANON_KEY) {
+          return { url: BAKED_SUPABASE_URL.trim(), anonKey: BAKED_SUPABASE_ANON_KEY.trim() };
+        }
+        try {
+          const raw = localStorage.getItem(CLOUD_CFG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.url && p.anonKey) return p;
+          }
+        } catch (e) {}
+        return { url: '', anonKey: '' };
+      }
+
+      let CLOUD_CFG = loadCloudCfg();
+      let sbClient = null;
+      let cloudConnected = false;
+      let cloudChannel = null;
+      let cloudPollTimer = null;
+      const QR_TABLE_NUMBER = (() => {
+        const raw = new URLSearchParams(location.search).get('table') || new URLSearchParams(location.search).get('t') || '';
+        const clean = raw.trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 24);
+        return clean || 'Takeaway';
+      })();
 
       function createDefaultDB() {
         const now = new Date().toISOString();
@@ -447,10 +551,119 @@
 
       let DB = loadDB();
 
-      function saveDB() {
+      function saveDB(skipCloudPush) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
         } catch (e) { /* fallback to in-memory */ }
+        if (!skipCloudPush && cloudConnected) {
+          CloudSync.pushStoreConfig();
+        }
+      }
+
+      const CloudSync = {
+        async init(showStatusToast) {
+          if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+          if (cloudChannel && sbClient) { try { sbClient.removeChannel(cloudChannel); } catch (e) {} cloudChannel = null; }
+          cloudConnected = false;
+          sbClient = null;
+
+          if (!CLOUD_CFG.url || !CLOUD_CFG.anonKey || !window.supabase || !CLOUD_CFG.url.startsWith('https://')) {
+            updateSyncPill();
+            return false;
+          }
+          try {
+            sbClient = window.supabase.createClient(CLOUD_CFG.url, CLOUD_CFG.anonKey);
+            cloudConnected = true;
+            updateSyncPill();
+            await this.pullAll(false);
+            this.subscribeRealtime();
+            if (UI.auth.currentStaff) cloudPollTimer = setInterval(() => this.pullAll(true), 6000);
+            if (showStatusToast) showToast('Connected to Supabase Cloud! Multi-phone sync is LIVE.', 'success');
+            renderAll();
+            return true;
+          } catch (err) {
+            cloudConnected = false;
+            updateSyncPill();
+            if (showStatusToast) showToast('Cloud connection failed: ' + (err && err.message ? err.message : 'Check URL, Anon Key, and SQL setup.'), 'error');
+            return false;
+          }
+        },
+
+        subscribeRealtime() {
+          if (!sbClient) return;
+          try {
+            cloudChannel = sbClient
+              .channel('chikka-litti-live')
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'cl_orders' }, () => {
+                this.pullAll(true);
+              })
+              .subscribe();
+          } catch (e) {}
+        },
+
+        async pullAll(notifyOnNewOrder) {
+          if (!sbClient || !cloudConnected || !UI.auth.currentStaff) return;
+          try {
+            const prevIds = new Set(DB.orders.map(o => o.id));
+            const { data, error } = await sbClient.from('cl_orders').select('payload').order('created_at', { ascending: false }).limit(200);
+            if (error) throw error;
+            const orders = [], items = [], payments = [];
+            (data || []).forEach(row => {
+              const p = row.payload;
+              if (!p || !p.order) return;
+              if (p.tableNumber && !p.order.tableNumber) p.order.tableNumber = p.tableNumber;
+              orders.push(p.order);
+              if (Array.isArray(p.items)) items.push(...p.items);
+              if (p.payment) payments.push(p.payment);
+              if (notifyOnNewOrder && !prevIds.has(p.order.id) && p.order.status === 'Order Received') {
+                UI.unacknowledgedOrderIds.add(p.order.id);
+                playKitchenBell();
+                showToast('New order received from another device!', 'warn');
+              }
+            });
+            DB.orders = orders;
+            DB.order_items = items;
+            DB.payments = payments;
+            saveDB(true);
+            renderAll();
+          } catch (e) {
+            console.error('Could not load staff orders:', e);
+          }
+        },
+
+        async pushOrder(orderId) {
+          if (!sbClient || !cloudConnected) return { error: 'Connect Supabase first.' };
+          const order = DB.orders.find(o => o.id === orderId);
+          if (!order) return { error: 'Order not found.' };
+          const items = DB.order_items.filter(i => i.orderId === orderId);
+          const payment = DB.payments.find(p => p.orderId === orderId) || null;
+          const row = {
+            id: order.id, order_number: order.orderNumber,
+            table_number: order.tableNumber || QR_TABLE_NUMBER,
+            status: order.status, payload: { order, items, payment, tableNumber: order.tableNumber || QR_TABLE_NUMBER },
+            updated_at: new Date().toISOString()
+          };
+          const { error } = await sbClient.from('cl_orders').upsert(row, { onConflict: 'id' });
+          if (error) {
+            console.error('Order sync failed:', error);
+            return { error: error.message };
+          }
+          return { ok: true };
+        },
+
+        async pushStoreConfig() { return; }
+      };
+
+      function updateSyncPill() {
+        const pill = document.getElementById('realtime-pill');
+        if (!pill) return;
+        if (cloudConnected) {
+          pill.className = 'inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-1 text-[10px] font-medium text-emerald-300';
+          pill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Cloud Live';
+        } else {
+          pill.className = 'inline-flex items-center gap-1 rounded-full border border-saffron/30 bg-saffron/10 px-2 py-1 text-[10px] font-medium text-saffron';
+          pill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-saffron"></span>Local Mode';
+        }
       }
 
       /* =========================================================================
@@ -749,7 +962,7 @@
           const orderNum = 'CL-' + DB.nextOrderSeq++;
           const orderId = 'ord_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
 
-          const isOnlinePaid = (paymentMethod === 'upi' || paymentMethod === 'online');
+          const isOnlinePaid = false; // This static page has no payment gateway; staff must verify payment manually.
           const paymentStatus = isOnlinePaid ? 'Paid' : 'Pending (Counter)';
 
           // Deduct redeemed points atomically on backend
@@ -779,6 +992,7 @@
             customerId: customer.id,
             customerName: customer.name,
             customerMobile: customer.mobile,
+            tableNumber: QR_TABLE_NUMBER,
             status: 'Order Received',
             rejectionReason: '',
             specialInstructions: (specialInstructions || '').trim(),
@@ -828,6 +1042,7 @@
 
           UI.unacknowledgedOrderIds.add(orderId);
           saveDB();
+          CloudSync.pushOrder(orderId);
           playKitchenBell();
           return { order };
         },
@@ -848,6 +1063,7 @@
           this.tryAwardLoyaltyPoints(order);
           this.logAudit(actor || 'Staff', 'PAYMENT_CONFIRMED', 'Marked ' + order.orderNumber + ' as Paid (' + fmtINR(order.totalAmount) + ')');
           saveDB();
+          CloudSync.pushOrder(orderId);
           return { order };
         },
 
@@ -888,6 +1104,7 @@
 
           this.logAudit(actor || 'Staff', 'ORDER_STATUS', order.orderNumber + ' → ' + newStatus + (reason ? ' (' + reason + ')' : ''));
           saveDB();
+          CloudSync.pushOrder(orderId);
           return { order };
         },
 
@@ -1020,175 +1237,7 @@
       /* =========================================================================
          7. SUPABASE POSTGRESQL + RLS SCHEMA GENERATOR (12 Tables)
          ========================================================================= */
-      const SUPABASE_SQL_SCHEMA = `-- CHIKKA LITTI — Production Supabase PostgreSQL Schema & RLS Policies
--- 12 Normalized Tables with Foreign Keys, Constraints, Indexes, and Row Level Security
-
-create extension if not exists "pgcrypto";
-
--- 1. users (linked to auth.users)
-create table if not exists public.users (
-  id uuid primary key references auth.users(id) on delete cascade,
-  email text unique,
-  full_name text not null,
-  created_at timestamptz not null default now()
-);
-
--- 2. staff_profiles (RBAC for admin & kitchen)
-create table if not exists public.staff_profiles (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid unique not null references public.users(id) on delete cascade,
-  role text not null check (role in ('admin', 'kitchen')),
-  is_active boolean not null default true,
-  created_at timestamptz not null default now()
-);
-
--- 3. customers (guest-friendly; mobile optional)
-create table if not exists public.customers (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  mobile text unique check (mobile is null or mobile ~ '^[0-9]{10}$'),
-  total_orders integer not null default 0,
-  total_spent_paise bigint not null default 0,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
--- 4. menu_categories
-create table if not exists public.menu_categories (
-  id uuid primary key default gen_random_uuid(),
-  name text not null unique,
-  sort_order integer not null default 0,
-  is_active boolean not null default true,
-  created_at timestamptz not null default now()
-);
-
--- 5. menu_items
-create table if not exists public.menu_items (
-  id uuid primary key default gen_random_uuid(),
-  category_id uuid not null references public.menu_categories(id) on delete restrict,
-  name text not null,
-  description text,
-  price_paise integer not null check (price_paise >= 0),
-  is_placeholder_price boolean not null default true,
-  image_url text,
-  is_veg boolean not null default true,
-  is_available boolean not null default true,
-  is_sold_out boolean not null default false,
-  is_featured boolean not null default false,
-  is_popular boolean not null default false,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-create index if not exists idx_menu_items_category on public.menu_items(category_id);
-
--- 6. orders
-create table if not exists public.orders (
-  id uuid primary key default gen_random_uuid(),
-  order_number text not null unique,
-  customer_id uuid not null references public.customers(id) on delete restrict,
-  status text not null check (status in ('Order Received','Accepted','Preparing','Ready for Collection','Completed','Cancelled')),
-  rejection_reason text,
-  special_instructions text,
-  subtotal_paise integer not null check (subtotal_paise >= 0),
-  discount_paise integer not null default 0 check (discount_paise >= 0),
-  tax_paise integer not null default 0 check (tax_paise >= 0),
-  total_paise integer not null check (total_paise >= 0),
-  points_redeemed integer not null default 0 check (points_redeemed >= 0),
-  points_awarded boolean not null default false,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-create index if not exists idx_orders_status_created on public.orders(status, created_at desc);
-
--- 7. order_items
-create table if not exists public.order_items (
-  id uuid primary key default gen_random_uuid(),
-  order_id uuid not null references public.orders(id) on delete cascade,
-  menu_item_id uuid not null references public.menu_items(id) on delete restrict,
-  item_name_snapshot text not null,
-  unit_price_paise integer not null check (unit_price_paise >= 0),
-  quantity integer not null check (quantity > 0),
-  line_total_paise integer not null check (line_total_paise >= 0)
-);
-
--- 8. payments (idempotency prevents duplicate charges)
-create table if not exists public.payments (
-  id uuid primary key default gen_random_uuid(),
-  order_id uuid not null references public.orders(id) on delete cascade,
-  method text not null check (method in ('counter', 'upi', 'online')),
-  status text not null check (status in ('Pending', 'Verified & Paid', 'Failed', 'Refunded')),
-  amount_paise integer not null check (amount_paise >= 0),
-  gateway_payment_id text unique,
-  idempotency_key text not null unique,
-  verified_at timestamptz,
-  created_at timestamptz not null default now()
-);
-
--- 9. loyalty_accounts
-create table if not exists public.loyalty_accounts (
-  id uuid primary key default gen_random_uuid(),
-  customer_id uuid unique not null references public.customers(id) on delete cascade,
-  points_balance integer not null default 0 check (points_balance >= 0),
-  lifetime_earned integer not null default 0,
-  lifetime_redeemed integer not null default 0,
-  updated_at timestamptz not null default now()
-);
-
--- 10. loyalty_transactions (prevents duplicate earn per order)
-create table if not exists public.loyalty_transactions (
-  id uuid primary key default gen_random_uuid(),
-  customer_id uuid not null references public.customers(id) on delete cascade,
-  order_id uuid references public.orders(id) on delete set null,
-  tx_type text not null check (tx_type in ('earn', 'redeem', 'bonus', 'deduct', 'refund')),
-  points_delta integer not null,
-  reason text not null,
-  created_at timestamptz not null default now(),
-  unique (order_id, tx_type)
-);
-
--- 11. restaurant_settings
-create table if not exists public.restaurant_settings (
-  id integer primary key default 1 check (id = 1),
-  name text not null default 'CHIKKA LITTI',
-  tagline text not null default 'Taste the Desi Tradition.',
-  address text,
-  phone text,
-  opening_hours text,
-  is_temporarily_closed boolean not null default false,
-  accepting_orders boolean not null default true,
-  prep_time_mins integer not null default 15,
-  tax_percent numeric(5,2) not null default 0,
-  currency text not null default 'INR',
-  earn_points_per_100 integer not null default 10,
-  points_per_10rs_discount integer not null default 100,
-  updated_at timestamptz not null default now()
-);
-
--- 12. audit_logs
-create table if not exists public.audit_logs (
-  id uuid primary key default gen_random_uuid(),
-  actor_user_id uuid references public.users(id),
-  action text not null,
-  details jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
-);
-
--- Row Level Security (RLS)
-alter table public.menu_categories enable row level security;
-alter table public.menu_items enable row level security;
-alter table public.orders enable row level security;
-alter table public.customers enable row level security;
-alter table public.loyalty_accounts enable row level security;
-alter table public.audit_logs enable row level security;
-
-create policy "Public read active menu categories" on public.menu_categories for select using (is_active = true);
-create policy "Public read available menu items" on public.menu_items for select using (is_available = true);
-create policy "Staff manage orders" on public.orders for all using (
-  exists (select 1 from public.staff_profiles sp where sp.user_id = auth.uid() and sp.is_active = true)
-);
-create policy "Admin only audit logs" on public.audit_logs for select using (
-  exists (select 1 from public.staff_profiles sp where sp.user_id = auth.uid() and sp.role = 'admin' and sp.is_active = true)
-);`;
+      const SUPABASE_SQL_SCHEMA = CLOUD_SETUP_SQL;
 
       /* =========================================================================
          8. RENDERERS — CUSTOMER INTERFACE
@@ -1940,7 +1989,7 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
                       <input type="radio" name="payMethod" value="upi" ${cf.paymentMethod === 'upi' ? 'checked' : ''} class="accent-saffron" />
                       <div>
                         <div class="font-semibold text-cream">UPI Payment</div>
-                        <div class="text-[11px] text-beige">Instant verified UPI (${esc(DB.restaurant_settings.upiId)})</div>
+                        <div class="text-[11px] text-beige">Payment is collected by the restaurant; this page does not verify UPI.</div>
                       </div>
                     </div>
                     <i data-lucide="smartphone" class="h-4 w-4 text-saffron"></i>
@@ -1952,7 +2001,7 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
                       <input type="radio" name="payMethod" value="online" ${cf.paymentMethod === 'online' ? 'checked' : ''} class="accent-saffron" />
                       <div>
                         <div class="font-semibold text-cream">Online Payment Gateway</div>
-                        <div class="text-[11px] text-beige">Cards / NetBanking with server-side verification</div>
+                        <div class="text-[11px] text-beige">Payment gateway setup is required before online payment can be accepted.</div>
                       </div>
                     </div>
                     <i data-lucide="credit-card" class="h-4 w-4 text-saffron"></i>
@@ -1987,25 +2036,18 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
         return `
           <div class="mx-auto mt-8 max-w-md animate-in">
             <div class="card-surface rounded-3xl p-6 sm:p-8 text-center">
-              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-saffron/15 text-saffron border border-saffron/30">
-                <i data-lucide="${isAdmin ? 'shield-check' : 'chef-hat'}" class="h-7 w-7"></i>
-              </div>
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-saffron/15 text-saffron border border-saffron/30"><i data-lucide="${isAdmin ? 'shield-check' : 'chef-hat'}" class="h-7 w-7"></i></div>
               <h1 class="mt-4 font-display text-2xl font-bold text-cream">${isAdmin ? 'Owner / Admin Login' : 'Kitchen Staff Login'}</h1>
-              <p class="mt-1 text-xs text-beige">Role-based access control protects restaurant operations and customer data.</p>
+              <p class="mt-1 text-xs text-beige">Sign in with an account added to this restaurant’s Supabase staff list.</p>
               <form id="staff-login-form" data-role="${targetRole}" class="mt-6 space-y-4 text-left">
-                <div>
-                  <label class="mb-1 block text-xs font-medium text-beige">Enter Staff PIN</label>
-                  <input type="password" inputmode="numeric" maxlength="6" id="staff-pin-input" placeholder="••••" required class="input-dark text-center font-mono text-lg tracking-[0.4em]" />
-                </div>
-                <button type="submit" class="btn-primary w-full py-3 text-sm">Unlock ${isAdmin ? 'Admin Dashboard' : 'Kitchen Display'}</button>
+                <label class="block text-xs font-medium text-beige">Staff email<input type="email" id="staff-email-input" autocomplete="username" required class="input-dark mt-1" /></label>
+                <label class="block text-xs font-medium text-beige">Password<input type="password" id="staff-password-input" autocomplete="current-password" required class="input-dark mt-1" /></label>
+                <button type="submit" class="btn-primary w-full py-3 text-sm">Sign in to ${isAdmin ? 'Owner Dashboard' : 'Kitchen Display'}</button>
               </form>
-              <div class="mt-5 rounded-xl bg-charcoal p-3 text-[11px] text-beige border border-saffron/10">
-                <div><strong class="text-saffron">Demo Access PINs:</strong></div>
-                <div class="mt-1">Kitchen Staff PIN: <code class="text-cream font-mono">1234</code> · Owner Admin PIN: <code class="text-cream font-mono">2026</code></div>
-              </div>
+              ${!CLOUD_CFG.url || !CLOUD_CFG.anonKey ? `<form id="cloud-gate-config-form" class="mt-5 space-y-2 border-t border-saffron/15 pt-4 text-left"><p class="text-xs font-semibold text-saffron">Connect this page to Supabase</p><input type="url" id="gate-sb-url" placeholder="https://your-project.supabase.co" required class="input-dark" /><input type="text" id="gate-sb-key" placeholder="Supabase publishable key" required class="input-dark font-mono text-[11px]" /><button class="btn-secondary w-full py-2 text-xs" type="submit">Save Supabase connection</button></form>` : ''}
+              ${!CLOUD_CFG.url || !CLOUD_CFG.anonKey ? `<p class="mt-4 text-xs text-marigold">Set your Supabase URL and publishable key in the file’s BAKED_SUPABASE_URL and BAKED_SUPABASE_ANON_KEY settings before publishing.</p>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
       }
 
       function renderKitchenInterface() {
@@ -2119,7 +2161,7 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
                               <span class="font-display text-xl font-bold text-saffron">${esc(order.orderNumber)}</span>
                               <span class="rounded-full bg-charcoal px-2 py-0.5 text-[10px] font-medium text-beige">${elapsedMins(order.createdAt)}</span>
                             </div>
-                            <div class="mt-0.5 text-xs font-medium text-cream">${esc(order.customerName)} · <span class="text-beige">${fmtTime(order.createdAt)}</span></div>
+                            <div class="mt-0.5 text-xs font-medium text-cream">${esc(order.customerName)} · <span class="text-saffron">Table ${esc(order.tableNumber || 'Takeaway')}</span> · <span class="text-beige">${fmtTime(order.createdAt)}</span></div>
                           </div>
                           <span class="rounded-full px-2.5 py-1 text-[11px] font-bold ${
                             isNew ? 'bg-saffron text-charcoal'
@@ -2840,6 +2882,33 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
             </form>
 
             <div class="space-y-4 lg:col-span-5">
+              <form id="cloud-sync-form" class="card-surface rounded-2xl p-5 space-y-3 border-saffron/35">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display text-base font-bold text-saffron">Live Multi-Phone Sync (Supabase)</h3>
+                  <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${cloudConnected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-charcoal text-beige'}">${cloudConnected ? 'Connected' : 'Not Connected'}</span>
+                </div>
+                <p class="text-xs leading-relaxed text-beige">
+                  Connect your free Supabase project so QR orders placed from <strong>any customer's phone</strong> appear instantly on your Kitchen & Admin dashboard on GitHub Pages.
+                </p>
+                <div class="space-y-2 text-xs">
+                  <div>
+                    <label class="mb-1 block text-beige">Supabase Project URL</label>
+                    <input type="url" id="sb-url-input" value="${esc(CLOUD_CFG.url)}" placeholder="https://your-project.supabase.co" class="input-dark" required />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-beige">Supabase Publishable Key (safe for browser)</label>
+                    <input type="text" id="sb-key-input" value="${esc(CLOUD_CFG.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIs..." class="input-dark font-mono text-[11px]" required />
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="submit" class="btn-primary flex-1 py-2 text-xs">Connect Live Sync</button>
+                  <button type="button" id="copy-cloud-sql-btn" class="btn-secondary flex-1 py-2 text-xs">Copy Sync SQL</button>
+                </div>
+                <button type="button" id="download-github-html-btn" class="btn-secondary w-full py-2.5 text-xs text-saffron">
+                  Download GitHub-Ready index.html (Publishable Key Only)
+                </button>
+              </form>
+
               <div class="card-surface rounded-2xl p-5 space-y-3">
                 <h3 class="font-display text-base font-bold text-cream">Supabase PostgreSQL & RLS Schema</h3>
                 <p class="text-xs leading-relaxed text-beige">
@@ -3340,6 +3409,35 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
           showToast('Downloaded Supabase SQL migration!', 'success');
           return;
         }
+        if (t.id === 'copy-cloud-sql-btn') {
+          try {
+            if (navigator.clipboard) navigator.clipboard.writeText(CLOUD_SETUP_SQL);
+            else {
+              const ta = document.createElement('textarea');
+              ta.value = CLOUD_SETUP_SQL; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+            }
+            showToast('Live Sync SQL copied! Paste & run in Supabase SQL Editor.', 'success');
+          } catch (err) {
+            downloadFile('chikka-litti-live-sync.sql', CLOUD_SETUP_SQL, 'text/sql');
+            showToast('Downloaded Live Sync SQL!', 'success');
+          }
+          return;
+        }
+        if (t.id === 'download-github-html-btn') {
+          const urlVal = ((document.getElementById('sb-url-input') || {}).value || CLOUD_CFG.url || '').trim();
+          const keyVal = ((document.getElementById('sb-key-input') || {}).value || CLOUD_CFG.anonKey || '').trim();
+          if (!urlVal || !keyVal) {
+            showToast('Please enter your Supabase URL and Anon Key first.', 'error');
+            return;
+          }
+          let htmlOut = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          htmlOut = htmlOut
+            .replace(/const BAKED_SUPABASE_URL = '[^']*';/, "const BAKED_SUPABASE_URL = " + JSON.stringify(urlVal) + ";")
+            .replace(/const BAKED_SUPABASE_ANON_KEY = '[^']*';/, "const BAKED_SUPABASE_ANON_KEY = " + JSON.stringify(keyVal) + ";");
+          downloadFile('index.html', htmlOut, 'text/html');
+          showToast('Downloaded index.html with live Supabase sync! Upload it to GitHub.', 'success');
+          return;
+        }
         if (t.id === 'export-json-btn') {
           downloadFile('chikka-litti-backup.json', JSON.stringify(DB, null, 2), 'application/json');
           showToast('Database backup exported!', 'success');
@@ -3430,7 +3528,7 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
         }
       });
 
-      document.addEventListener('submit', (e) => {
+      document.addEventListener('submit', async (e) => {
         const form = e.target;
         e.preventDefault();
 
@@ -3445,6 +3543,9 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
             idempotencyKey: 'idem_' + Date.now(),
           });
           if (res.error) { showToast(res.error, 'error'); return; }
+          if (!cloudConnected) { showToast('Supabase is not connected yet. Connect it before accepting orders.', 'error'); return; }
+          const syncResult = await CloudSync.pushOrder(res.order.id);
+          if (syncResult.error) { showToast('Order could not be sent: ' + syncResult.error, 'error'); return; }
           UI.lastOrderId = res.order.id;
           UI.trackedOrderNumber = res.order.orderNumber;
           UI.cart = [];
@@ -3487,18 +3588,38 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
         }
 
         if (form.id === 'staff-login-form') {
-          const role = form.dataset.role;
-          const pin = (document.getElementById('staff-pin-input') || {}).value || '';
-          const res = Backend.authenticateStaff(pin, role);
-          if (res.error) { showToast(res.error, 'error'); return; }
-          UI.auth.currentStaff = res.staff;
-          if (res.staff.role === 'admin') {
-            UI.auth.adminAuthed = true;
-            UI.auth.kitchenAuthed = true;
-          } else {
-            UI.auth.kitchenAuthed = true;
+          if (!sbClient || !cloudConnected) { showToast('Supabase is not configured. Add the project URL and publishable key, then reload.', 'error'); return; }
+          const email = (document.getElementById('staff-email-input') || {}).value || '';
+          const password = (document.getElementById('staff-password-input') || {}).value || '';
+          const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+          if (error) { showToast('Sign-in failed: ' + error.message, 'error'); return; }
+          const { data: staff, error: staffError } = await sbClient.from('cl_staff').select('role,is_active').eq('user_id', data.user.id).maybeSingle();
+          if (staffError || !staff || !staff.is_active) {
+            await sbClient.auth.signOut();
+            showToast('This account is not enabled as restaurant staff. Add its user ID to cl_staff.', 'error');
+            return;
           }
-          showToast('Welcome, ' + res.staff.name + '!', 'success');
+          if (form.dataset.role === 'admin' && staff.role !== 'admin') {
+            showToast('This account does not have owner/admin access.', 'error');
+            return;
+          }
+          UI.auth.currentStaff = { id: data.user.id, name: data.user.email, role: staff.role };
+          UI.auth.adminAuthed = staff.role === 'admin';
+          UI.auth.kitchenAuthed = true;
+          await CloudSync.pullAll(false);
+          if (!cloudPollTimer) cloudPollTimer = setInterval(() => CloudSync.pullAll(true), 6000);
+          showToast('Signed in successfully.', 'success');
+          renderAll();
+          return;
+        }
+
+        if (form.id === 'cloud-gate-config-form') {
+          const url = (document.getElementById('gate-sb-url').value || '').trim().replace(/\/+$/, '');
+          const anonKey = (document.getElementById('gate-sb-key').value || '').trim();
+          if (!url.startsWith('https://') || !anonKey) { showToast('Enter the project URL and publishable key.', 'error'); return; }
+          CLOUD_CFG = { url, anonKey };
+          try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(CLOUD_CFG)); } catch (err) {}
+          await CloudSync.init(true);
           renderAll();
           return;
         }
@@ -3593,6 +3714,15 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
           return;
         }
 
+        if (form.id === 'cloud-sync-form') {
+          const urlVal = (document.getElementById('sb-url-input').value || '').trim().replace(/\/+$/, '');
+          const keyVal = (document.getElementById('sb-key-input').value || '').trim();
+          CLOUD_CFG = { url: urlVal, anonKey: keyVal };
+          try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(CLOUD_CFG)); } catch (err) {}
+          CloudSync.init(true);
+          return;
+        }
+
         if (form.id === 'qr-url-form') {
           DB.restaurant_settings.menuUrl = document.getElementById('qr-url-input').value.trim();
           saveDB();
@@ -3632,7 +3762,9 @@ create policy "Admin only audit logs" on public.audit_logs for select using (
       });
 
       // Boot
+      updateSyncPill();
       renderAll();
+      CloudSync.init(false);
     })();
   </script>
 </body>
